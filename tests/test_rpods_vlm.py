@@ -116,11 +116,25 @@ class VlmTunnelTests(unittest.TestCase):
                 self.assertIn("image-detailer-analysis/SKILL.md", names)
                 self.assertIn("image-detailer-analysis/references/states.md", names)
                 self.assertIn("vlm-face-benchmark/benchmark_head_pose.py", names)
+                self.assertIn("vlm-face-benchmark/mouth_classifier.py", names)
                 self.assertIn("vlm-face-benchmark/face_scoring.py", names)
+                self.assertNotIn("vlm-face-benchmark/models/mouth_geometry_v1.json", names)
                 self.assertEqual(bundle.read("image-detailer-analysis/SKILL.md"),
                                  b"# New v4 mouth skill\n")
             with mock.patch.dict(os.environ, {"IMAGE_PLAYGROUND_REPO": str(root)}):
                 self.assertEqual(vlm.find_image_playground_repo(), root)
+            model = root/"vlm-face-benchmark/models/mouth_geometry_v1.json"
+            model.parent.mkdir()
+            model.write_text('{"schema":"private-test-model"}')
+            with zipfile.ZipFile(io.BytesIO(vlm.build_repo_skills_zip(root))) as bundle:
+                self.assertEqual(bundle.read(
+                    "vlm-face-benchmark/models/mouth_geometry_v1.json"),
+                    b'{"schema":"private-test-model"}')
+            model.unlink()
+            model.symlink_to(root/"vlm-face-benchmark/benchmark_head_pose.py")
+            with self.assertRaisesRegex(ValueError, "linked mouth"):
+                vlm.build_repo_skills_zip(root)
+            model.unlink()
             (root/"vlm-face-benchmark/benchmark_head_pose.py").unlink()
             with self.assertRaisesRegex(ValueError, "Missing"):
                 vlm.build_repo_skills_zip(root)

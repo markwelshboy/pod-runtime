@@ -274,7 +274,8 @@ BENCHMARK_FILES = (
     "prepare_face_crops.py", "compare_vlm_runs.py",
     "benchmark_gaze_l2cs.py", "benchmark_head_pose.py",
     "fuse_gaze_reviews.py", "gaze_geometry.py",
-    "calibrate_gaze_frames.py", "L2CS-LICENSE.txt", "README.md",
+    "calibrate_gaze_frames.py", "mouth_classifier.py",
+    "L2CS-LICENSE.txt", "README.md",
 )
 
 
@@ -333,6 +334,15 @@ def build_repo_skills_zip(source: str | Path) -> bytes:
     if not scorer.is_file() or scorer.is_symlink():
         raise ValueError("Missing safe face-scoring source.")
     files.append((scorer, "vlm-face-benchmark/face_scoring.py"))
+    # Optional privately trained data model; do not require users to commit
+    # the model (or CSV/images) to a public repository.
+    mouth_model = root / "vlm-face-benchmark/models/mouth_geometry_v1.json"
+    if mouth_model.is_symlink():
+        raise ValueError("Refusing linked mouth geometry model.")
+    if mouth_model.is_file():
+        if mouth_model.stat().st_size > 256 * 1024:
+            raise ValueError("Mouth geometry model too large.")
+        files.append((mouth_model, "vlm-face-benchmark/models/mouth_geometry_v1.json"))
     memory = io.BytesIO()
     with zipfile.ZipFile(memory, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for local, remote in files:

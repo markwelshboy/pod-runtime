@@ -469,3 +469,19 @@ Qwen and preserves accepted/rejected reviews.
 Do not confuse the harmless OpenCV backend warning or PyNVML deprecation
 notice with an EGL failure. For persistence in a custom base image,
 add `libegl1` to its original OS `apt-get install` package list.
+
+### Privately trained mouth-geometry model (optional)
+
+Image Playground's experimental 3-state mouth forest is **not committed**
+to public Git. When a locally trained model exists at
+`~/git/Image-Compare/vlm-face-benchmark/models/mouth_geometry_v1.json`,
+a normal `rpods --tunnel pixlstash vlm` or `rpods --sync-skills` now
+includes this file alongside `mouth_classifier.py` automatically.
+The importer rejects symlinked/oversized model files; the on-pod
+classifier validates its non-executable JSON artifact before loading.
+
+It is intentionally advisory only: no teeth or occlusion prediction,
+no automatic accepted condition tags or detailer prompt injection.
+It supports re-fusion of saved Qwen, gaze and head-pose results without
+repeating Ollama inference. The input CSV and manual labeled images
+remain on DdraigPC and are NEVER bundled.
