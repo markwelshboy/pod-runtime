@@ -268,6 +268,21 @@ def connect_or_tunnel(choice: PodChoice, ssh_key: str, args: argparse.Namespace)
     ssh = ssh_argv(choice, ssh_key)
     if args.skills_zip:
         vlm_tunnel.push_skills_zip(ssh, args.skills_zip)
+    elif args.sync_skills or (args.tunnel and "vlm" in args.tunnel and
+                             not args.no_sync_skills):
+        # Sync directly from the local Image Playground checkout before
+        # opening a long-running tunnel. No GUI export, ZIP download or
+        # tunnel teardown required. An explicit --vlm-repo fails if missing.
+        repo = vlm_tunnel.find_image_playground_repo(args.vlm_repo)
+        if repo is not None:
+            payload = vlm_tunnel.build_repo_skills_zip(repo)
+            vlm_tunnel.push_skills_payload(ssh, payload, description=str(repo))
+        elif args.sync_skills:
+            raise ValueError("No Image Playground repo found; specify --vlm-repo PATH.")
+        else:
+            print("[rpods] WARNING: Image Playground checkout not found; "
+                  "VLM skill sync skipped. Set IMAGE_PLAYGROUND_REPO or --vlm-repo.",
+                  file=sys.stderr)
     selected = set(args.tunnel or [])
     if selected == {"pixlstash", "vlm"}:
         return pixlstash_tunnel.run_tunnel(
@@ -297,7 +312,7 @@ def connect_or_tunnel(choice: PodChoice, ssh_key: str, args: argparse.Namespace)
             local_worker_port=args.worker_local_port,
             remote_worker_port=args.worker_port,
         )
-    if args.skills_zip:
+    if args.skills_zip or args.sync_skills:
         return 0
     connect(choice, ssh_key)
     return 0
@@ -351,6 +366,20 @@ def build_parser() -> argparse.ArgumentParser:
         help="VLM worker port on the pod (default: 8765)",
     )
     parser.add_argument(
+        "--vlm-repo", type=str, metavar="DIR",
+        help="local Image Playground/Image-Compare checkout for skill sync "
+             "(default: $IMAGE_PLAYGROUND_REPO or ~/git/Image-Compare)",
+    )
+    parser.add_argument(
+        "--sync-skills", action="store_true",
+        help="upload current VLM SKILL.md, references and benchmarks from "
+             "the local repo and exit; works while a tunnel remains open",
+    )
+    parser.add_argument(
+        "--no-sync-skills", action="store_true",
+        help="skip automatic repo-to-pod skill upload before a VLM tunnel",
+    )
+    parser.add_argument(
         "--skills-zip", type=str, metavar="ZIP",
         help="upload an Image Playground analysis ZIP into /workspace/vlm-skills "
              "via the selected pod's SSH credentials; without --tunnel, upload and exit",
@@ -377,8 +406,14 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.list and (args.tunnel or args.skills_zip):
-        parser.error("--list cannot be combined with --tunnel or --skills-zip")
+    if args.list and (args.tunnel or args.skills_zip or args.sync_skills):
+        parser.error("--list cannot be combined with tunnels or skill uploads")
+    if args.skills_zip and (args.sync_skills or args.vlm_repo):
+        parser.error("--skills-zip cannot be combined with repo skill sync")
+    if args.sync_skills and args.tunnel:
+        parser.error("--sync-skills uploads and exits; omit when using --tunnel")
+    if args.no_sync_skills and (args.sync_skills or args.vlm_repo):
+        parser.error("--no-sync-skills conflicts with explicit repo skill sync")
     if args.tunnel and len(args.tunnel) != len(set(args.tunnel)):
         parser.error("duplicate tunnel modes are not allowed")
     if args.tunnel and "pixlstash" in args.tunnel and "vlm" in args.tunnel:

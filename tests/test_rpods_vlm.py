@@ -94,6 +94,74 @@ class VlmTunnelTests(unittest.TestCase):
             self.assertEqual(rpods.connect_or_tunnel(self.choice, "/tmp/key", args), 0)
         self.assertEqual(tunnel.call_args.kwargs["local_ollama_port"], 47961)
 
+    def make_skill_repo(self, folder):
+        root = Path(folder) / "Image-Compare"
+        skill = root/"vlm-skills"/"image-detailer-analysis"
+        (skill/"references").mkdir(parents=True)
+        (skill/"SKILL.md").write_text("# New v4 mouth skill\n")
+        (skill/"references/states.md").write_text("teeth_visibility\n")
+        (root/"vlm-face-benchmark").mkdir()
+        for name in vlm.BENCHMARK_FILES:
+            (root/"vlm-face-benchmark"/name).write_text("# "+name+"\n")
+        (root/"face_scoring.py").write_text("# detector\n")
+        return root
+
+    def test_repo_skills_zip_contains_current_skill_and_benchmarks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_skill_repo(directory)
+            blob = vlm.build_repo_skills_zip(root)
+            self.assertEqual(vlm.check_skills_bytes(blob), blob)
+            with zipfile.ZipFile(io.BytesIO(blob)) as bundle:
+                names = bundle.namelist()
+                self.assertIn("image-detailer-analysis/SKILL.md", names)
+                self.assertIn("image-detailer-analysis/references/states.md", names)
+                self.assertIn("vlm-face-benchmark/benchmark_head_pose.py", names)
+                self.assertIn("vlm-face-benchmark/face_scoring.py", names)
+                self.assertEqual(bundle.read("image-detailer-analysis/SKILL.md"),
+                                 b"# New v4 mouth skill\n")
+            with mock.patch.dict(os.environ, {"IMAGE_PLAYGROUND_REPO": str(root)}):
+                self.assertEqual(vlm.find_image_playground_repo(), root)
+            (root/"vlm-face-benchmark/benchmark_head_pose.py").unlink()
+            with self.assertRaisesRegex(ValueError, "Missing"):
+                vlm.build_repo_skills_zip(root)
+
+    def test_combined_tunnel_syncs_directly_from_repo_before_connecting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.make_skill_repo(directory)
+            args = rpods.build_parser().parse_args([
+                "--tunnel", "pixlstash", "vlm", "--vlm-repo", str(root)])
+            calls = []
+            def send(ssh, payload, description):
+                self.assertEqual(ssh, self.base)
+                self.assertIn(b"PK", payload[:2])
+                calls.append(("sync",description))
+            def tunnel(*args, **kwargs):
+                calls.append(("tunnel",None))
+                return 0
+            with mock.patch.object(rpods, "ssh_argv", return_value=self.base), \
+                 mock.patch.object(vlm, "push_skills_payload", side_effect=send), \
+                 mock.patch.object(pix, "run_tunnel", side_effect=tunnel):
+                self.assertEqual(rpods.connect_or_tunnel(self.choice, "/tmp/key", args), 0)
+            self.assertEqual(calls[0][0], "sync")
+            self.assertEqual(calls[1][0], "tunnel")
+            standalone = rpods.build_parser().parse_args([
+                "--sync-skills", "--vlm-repo", str(root)])
+            with mock.patch.object(rpods, "ssh_argv", return_value=self.base), \
+                 mock.patch.object(vlm, "push_skills_payload") as upload, \
+                 mock.patch.object(rpods, "connect") as shell:
+                self.assertEqual(rpods.connect_or_tunnel(self.choice, "/tmp/key",
+                                                         standalone), 0)
+            upload.assert_called_once()
+            shell.assert_not_called()
+            disabled = rpods.build_parser().parse_args([
+                "--tunnel", "vlm", "--no-sync-skills"])
+            with mock.patch.object(rpods, "ssh_argv", return_value=self.base), \
+                 mock.patch.object(vlm, "push_skills_payload") as upload, \
+                 mock.patch.object(vlm, "run_tunnel", return_value=0):
+                self.assertEqual(rpods.connect_or_tunnel(self.choice, "/tmp/key",
+                                                         disabled), 0)
+            upload.assert_not_called()
+
     def test_skills_zip_preflight_and_streams_on_same_ssh_identity(self):
         with tempfile.TemporaryDirectory() as directory:
             path = self.make_zip(directory)

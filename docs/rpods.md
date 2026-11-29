@@ -391,3 +391,48 @@ The VLM worker's dependency remains Python standard library only:
 YuNet/Pillow/OpenCV are used during ORIGINAL-PIXEL staging on
 DdraigPC, while the existing pod geometry scripts keep their
 independent /opt/venv environment.
+
+### Auto-sync Image Playground VLM skills on connection (no downloaded ZIP)
+
+`rpods --tunnel pixlstash vlm` and `rpods --tunnel vlm` now **automatically
+upload the latest analysis skills directly from the local Image Playground
+checkout BEFORE opening the tunnel**. No need to open Curate, download
+`skill.zip`, stop a running SSH tunnel, or manage a second ZIP file.
+
+By default, rpods searches `$IMAGE_PLAYGROUND_REPO`,
+`~/git/Image-Compare`, then a sibling `../Image-Compare` checkout.
+To use a nonstandard clone, invoke:
+
+~~~bash
+rpods --tunnel pixlstash vlm --vlm-repo ~/git/Image-Compare
+~~~
+
+The in-memory bundle contains the currently checked-out active
+`SKILL.md`, its `references/*.md` (plus archived skills where present),
+the exact benchmark scripts and `face_scoring.py`. The existing
+size/path/symlink ZIP validation and SSH stdin installation apply;
+the pod stores the files under `/workspace/vlm-skills`.
+No API endpoint is exposed publicly. Repo lookup failure on a
+default tunnel is a visible warning (tunnel still opens); an explicit
+`--vlm-repo` or `--sync-skills` request fails clearly.
+
+If you've edited/pulled skills **while the tunnel is already running**,
+use a second terminal:
+
+~~~bash
+rpods --sync-skills
+~~~
+
+This selects the pod, uploads directly over one *separate short SSH
+session*, and exits. **The original tunnel stays up.** The next
+`vlm-skill` process reads the updated files; an already running
+batch continues using the prompt it loaded at startup. To suppress
+automatic connection-time uploads, use
+`rpods --tunnel pixlstash vlm --no-sync-skills`. Explicit
+`rpods --skills-zip FILE.zip` remains supported for archived bundles.
+
+The V4 facial skill adds visibility-aware mouth, smile and tooth
+observations; the MediaPipe benchmark now supplies *uncalibrated* lip
+aperture and smile blendshape evidence. After editing or upgrading
+these scripts on a live pod, ensure any running batch is finished
+before trying a new evaluation. No ComfyUI canvas nodes are needed.

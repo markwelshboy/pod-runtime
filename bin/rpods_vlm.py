@@ -269,6 +269,134 @@ def check_skills_zip(path: str | Path) -> bytes:
     return payload
 
 
+# Keep this list aligned with Image Playground's downloadable bundle.
+BENCHMARK_FILES = (
+    "prepare_face_crops.py", "compare_vlm_runs.py",
+    "benchmark_gaze_l2cs.py", "benchmark_head_pose.py",
+    "fuse_gaze_reviews.py", "gaze_geometry.py",
+    "calibrate_gaze_frames.py", "L2CS-LICENSE.txt", "README.md",
+)
+
+
+def find_image_playground_repo(configured: str | Path | None = None) -> Path | None:
+    """Locate the local tracked skill sources, never a downloaded ZIP.
+
+    Prefer explicit configuration, then an environment override, and then
+    standard ddraigPC checkout locations. No network downloads are needed.
+    """
+    choices = []
+    if configured:
+        choices = [Path(configured)]
+    elif os.environ.get("IMAGE_PLAYGROUND_REPO"):
+        choices = [Path(os.environ["IMAGE_PLAYGROUND_REPO"])]
+    else:
+        choices = [Path.home() / "git" / "Image-Compare",
+                   Path.cwd().parent / "Image-Compare",
+                   Path.home() / "git" / "Image-Playground"]
+    for root in choices:
+        path = root.expanduser().resolve()
+        if ((path / "vlm-skills" / "image-detailer-analysis" /
+             "SKILL.md").is_file() and (path / "vlm-face-benchmark").is_dir()):
+            return path
+    if configured:
+        raise ValueError("Image Playground skill repo was not found or is incomplete: "
+                         + str(configured))
+    return None
+
+
+def build_repo_skills_zip(source: str | Path) -> bytes:
+    """Package current repo SKILL.md, references and benchmark sources.
+
+    No globbing unrelated files, no symlinks or archives; exact layout
+    matches /api/vlm/skill.zip and is checked by the existing ZIP validator.
+    """
+    root = Path(source).expanduser().resolve(strict=True)
+    files = []
+    for name in ("image-detailer-analysis", "image-detailer-analysis-v1",
+                 "image-detailer-analysis-v2"):
+        folder = root / "vlm-skills" / name
+        if not (folder / "SKILL.md").is_file():
+            if name == "image-detailer-analysis":
+                raise ValueError("Image Playground repo has no active SKILL.md.")
+            continue
+        for file in sorted(folder.rglob("*.md")):
+            if file.is_symlink() or not file.is_file() or (
+                    not file.relative_to(folder).parts[0] in ("SKILL.md", "references")):
+                continue
+            files.append((file, name + "/" + file.relative_to(folder).as_posix()))
+    for name in BENCHMARK_FILES:
+        file = root / "vlm-face-benchmark" / name
+        if not file.is_file() or file.is_symlink():
+            raise ValueError("Missing or linked VLM benchmark source: " + str(file))
+        files.append((file, "vlm-face-benchmark/" + name))
+    scorer = root / "face_scoring.py"
+    if not scorer.is_file() or scorer.is_symlink():
+        raise ValueError("Missing safe face-scoring source.")
+    files.append((scorer, "vlm-face-benchmark/face_scoring.py"))
+    memory = io.BytesIO()
+    with zipfile.ZipFile(memory, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for local, remote in files:
+            if local.stat().st_size > MAX_EXTRACTED:
+                raise ValueError("Oversized source file in VLM skills.")
+            archive.write(local, remote)
+    payload = memory.getvalue()
+    return check_skills_bytes(payload)
+
+
+def check_skills_bytes(payload: bytes) -> bytes:
+    """The same untrusted ZIP preflight for generated and downloaded files."""
+    if len(payload) > MAX_ZIP_BYTES:
+        raise ValueError("Skills ZIP exceeds 16 MiB.")
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        if len(archive.infolist()) > MAX_FILES:
+            raise ValueError("Skills ZIP has too many entries.")
+        size = 0
+        seen = set()
+        for item in archive.infolist():
+            rel = item.filename
+            parts = rel.split("/")
+            if (rel.startswith("/") or "\\" in rel or
+                    not parts or parts[0] not in ALLOWED_DIRS or
+                    any(p in ("", ".", "..") for p in parts[:-1]) or
+                    ".." in parts or
+                    stat.S_IFMT(item.external_attr >> 16) not in (
+                        0, stat.S_IFREG, stat.S_IFDIR)):
+                raise ValueError("Unsafe or unexpected skills ZIP entry: " + rel)
+            if item.is_dir():
+                continue
+            if rel in seen or len(parts) < 2 or not parts[-1]:
+                raise ValueError("Duplicate/invalid ZIP entry: " + rel)
+            seen.add(rel)
+            size += item.file_size
+            if size > MAX_EXTRACTED:
+                raise ValueError("Uncompressed skill archive exceeds 32 MiB.")
+        if "image-detailer-analysis/SKILL.md" not in seen:
+            raise ValueError("Missing active VLM SKILL.md.")
+        if archive.testzip() is not None:
+            raise ValueError("Skills ZIP failed checksum verification.")
+    return payload
+
+
+def push_skills_payload(ssh_base: list[str], payload: bytes, *, description: str) -> None:
+    """Use the same secure SSH/stdin installer, without a ZIP on local disk."""
+    if not ssh_base or ssh_base[0] != "ssh" or not ssh_base[-1].startswith("root@"):
+        raise ValueError("Expected an SSH command ending in root@<pod>.")
+    check_skills_bytes(payload)
+    command = [*ssh_base[:-1], "-T", ssh_base[-1], skills_remote_command()]
+    print(f"[rpods] Syncing VLM skills from {description} ({len(payload):,} bytes)...")
+    sys.stdout.flush()
+    try:
+        result = subprocess.run(command, input=payload, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, timeout=90, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError(f"VLM skills sync failed: {exc}") from exc
+    if result.returncode:
+        raise ValueError("VLM skills sync failed: " +
+                         result.stderr.decode("utf-8", "replace")[:1500])
+    print(result.stdout.decode("utf-8", "replace").strip() or
+          "[rpods] VLM skills synchronized.")
+
+
 def skills_remote_command() -> str:
     """Choose a real Python >=3.10 on the pod; never assume SSH's PATH.
 
