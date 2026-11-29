@@ -223,6 +223,8 @@ class VlmTunnelTests(unittest.TestCase):
         installer = installer_path.read_text(encoding="utf-8")
         start = startup_path.read_text(encoding="utf-8")
         self.assertIn("/opt/venv/bin/python", installer)
+        self.assertIn("libegl1", installer)
+        self.assertIn("libEGL", installer)
         self.assertIn("VLM_PYTHON_BIN", installer)
         self.assertIn("sys.version_info >= (3, 10)", installer)
         self.assertIn("sed -i", installer)

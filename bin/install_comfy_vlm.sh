@@ -64,10 +64,17 @@ if ! command -v zstd >/dev/null 2>&1; then
   rm -rf /var/lib/apt/lists/*
 fi
 
-# Mediapipe etc
+# MediaPipe native Face Landmarker loads libEGL.so.1 at runtime,
+# even when Python's "import mediapipe" succeeds. libgles2 alone does not
+# provide EGL. Missing libegl1 caused the head-pose stage to exit(2) after
+# Qwen successfully processed an entire dataset.
 apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgles2
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+  libgl1 libglib2.0-0 libgles2 libegl1
 rm -rf /var/lib/apt/lists/*
+if ! ldconfig -p 2>/dev/null | grep -q 'libEGL\.so\.1'; then
+  echo 'WARNING: libEGL.so.1 not found after installing libegl1; MediaPipe head-pose may fail.' >&2
+fi
 
 command -v curl >/dev/null || { echo 'curl is required' >&2; exit 1; }
 command -v git >/dev/null || { echo 'git is required to install the optional ComfyUI node' >&2; exit 1; }

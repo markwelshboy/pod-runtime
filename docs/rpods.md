@@ -436,3 +436,36 @@ observations; the MediaPipe benchmark now supplies *uncalibrated* lip
 aperture and smile blendshape evidence. After editing or upgrading
 these scripts on a live pod, ensure any running batch is finished
 before trying a new evaluation. No ComfyUI canvas nodes are needed.
+
+### MediaPipe geometry failure: missing libEGL.so.1
+
+On some minimalist RunPod images, Python can import MediaPipe but its
+native Face Landmarker fails when initializing EGL:
+
+~~~text
+=== head-pose ===
+ERROR: libEGL.so.1: cannot open shared object file: No such file or directory
+~~~
+
+The VLM installer now installs **libegl1** alongside libgles2/libgl1
+during provisioning. On an **already running** pod, repair without
+reinstalling Ollama or rerunning Qwen:
+
+~~~bash
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libegl1
+ldconfig -p | grep 'libEGL.so.1'
+/opt/venv/bin/python -c 'import ctypes; ctypes.CDLL("libEGL.so.1"); print("EGL loaded")'
+~~~
+
+Once EGL loads, rerun only the failed `benchmark_head_pose.py` step for
+the saved worker job, then `fuse_gaze_reviews.py` against its existing
+`qwen/` and `gaze/` results. The worker's `/jobs/<id>/results` returns
+fused files in preference to Qwen-only files; use Refine's **Refresh +
+re-import results**, with **Replace existing pending** enabled if the
+previous job already populated pending suggestions. This never reruns
+Qwen and preserves accepted/rejected reviews.
+
+Do not confuse the harmless OpenCV backend warning or PyNVML deprecation
+notice with an EGL failure. For persistence in a custom base image,
+add `libegl1` to its original OS `apt-get install` package list.
