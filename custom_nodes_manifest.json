@@ -596,6 +596,10 @@
     "comfyui-ttp-toolset": {
       "remote": "https://github.com/TTPlanetPig/Comfyui_TTP_Toolset.git",
       "local": "ComfyUI-TTP-Toolset"
+    },
+    "comfyui-krea2-ostris-edit": {
+      "remote": "https://github.com/ostris/comfyui-krea2-ostris-edit.git",
+      "local": "ComfyUI-Krea2-Ostris-Edit"
     }
   },
   "sets": {
@@ -664,7 +668,8 @@
       "comfyui-inpaint-canvas",
       "comfyui-raykostudio",
       "comfyui-eclipse-nova",
-      "comfyui-ttp-toolset"
+      "comfyui-ttp-toolset",
+      "comfyui-krea2-ostris-edit"
     ],
     "imagedit": [
       "comfyui-inpaint-cropandstitch",
