@@ -32,6 +32,10 @@ def arguments():
     p.add_argument('--limit', type=int, default=0, help='Limit number of images (0 = all)')
     p.add_argument('--skip-existing', action='store_true', help='Resume without overwriting existing results')
     p.add_argument('--json', action='store_true', help='Request JSON responses from model')
+    p.add_argument('--schema', type=Path, help='Required categorical JSON schema (also enables JSON)')
+    p.add_argument('--resize-image-edge', type=int, default=0,
+                   help='Resize longest edge exactly, including upscaling, with Lanczos')
+    p.add_argument('--image-enhance', choices=('none','clahe','gamma','lab-mouth'), default='none')
     p.add_argument('--include-sidecar', action='store_true', help='Supply source .sidecar JSON as auxiliary context')
     p.add_argument('--num-ctx', type=int, default=16384, help='Ollama context tokens, including skill and image')
     p.add_argument('--max-skill-chars', type=int, default=48000, help='Fail if SKILL.md+refs exceeds this many chars')
@@ -111,6 +115,86 @@ def image_base64(path, max_edge):
     return base64.b64encode(path.read_bytes()).decode('ascii')
 
 
+def read_schema(path):
+    """Support a deliberately small, strict categorical-object schema."""
+    schema = json.loads(read_text(path))
+    if not isinstance(schema, dict) or schema.get('type') != 'object' or schema.get('additionalProperties') is not False:
+        raise ValueError('Expected a closed object JSON schema')
+    props = schema.get('properties')
+    required = schema.get('required')
+    if (not isinstance(props, dict) or not props or not isinstance(required, list)
+            or set(required) != set(props)):
+        raise ValueError('All schema properties must be required')
+    for key, spec in props.items():
+        if (not isinstance(spec, dict) or spec.get('type') != 'string'
+                or not isinstance(spec.get('enum'), list) or not spec['enum']
+                or not all(isinstance(v, str) for v in spec['enum'])):
+            raise ValueError('Expected string enum for ' + key)
+    return schema
+
+
+def validate_schema_result(value, schema):
+    if not isinstance(value, dict) or set(value) != set(schema['properties']):
+        raise ValueError('Structured output missing or containing unexpected fields')
+    for key, spec in schema['properties'].items():
+        if value[key] not in spec['enum']:
+            raise ValueError('Invalid categorical output: ' + key)
+    return value
+
+
+def preprocess_image(path, max_edge, resize_edge=0, enhance='none'):
+    if not resize_edge and enhance == 'none':
+        # Legacy path retains its existing compression and optional Pillow behavior.
+        meta = {'resize_edge': 0, 'max_edge': max_edge, 'enhancement': enhance}
+        try:
+            from PIL import Image, ImageOps
+            with Image.open(path) as original:
+                im = ImageOps.exif_transpose(original) if max_edge else original
+                meta['original_size'] = list(im.size)
+                if max_edge:
+                    im.thumbnail((max_edge, max_edge))
+                meta['processed_size'] = list(im.size)
+        except ImportError:
+            pass
+        return image_base64(path, max_edge), meta
+    from PIL import Image, ImageOps
+    with Image.open(path) as original:
+        im = ImageOps.exif_transpose(original).convert('RGB')
+    original_size = list(im.size)
+    # Enhance at native resolution to avoid treating interpolated pixels as new evidence.
+    settings = {}
+    if enhance != 'none':
+        import cv2
+        import numpy as np
+        lab = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2LAB)
+        l, a, b = cv2.split(lab)
+        if enhance in ('clahe', 'lab-mouth'):
+            grid = max(1, min(8, min(l.shape)//16))
+            l = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(grid, grid)).apply(l)
+            settings.update(clip_limit=2.0, tile_grid=[grid, grid])
+        if enhance == 'gamma':
+            median = float(np.median(l))/255
+            gamma = max(0.65, min(1.35, np.log(0.50)/np.log(max(0.02,min(0.98,median)))))
+            l = np.clip(255*(l.astype(np.float32)/255)**gamma,0,255).astype(np.uint8)
+            settings['gamma'] = float(gamma)
+        if enhance == 'lab-mouth':
+            # Mild red-axis expansion; no thresholding or synthetic tooth whitening.
+            a = np.clip(128+(a.astype(np.float32)-128)*1.15,0,255).astype(np.uint8)
+            settings['a_gain'] = 1.15
+        im = Image.fromarray(cv2.cvtColor(cv2.merge((l,a,b)), cv2.COLOR_LAB2RGB))
+    if resize_edge:
+        scale = resize_edge/max(im.size)
+        im = im.resize(tuple(max(1, round(v*scale)) for v in im.size), Image.Resampling.LANCZOS)
+    elif max_edge:
+        im.thumbnail((max_edge,max_edge), Image.Resampling.LANCZOS)
+    output = io.BytesIO()
+    im.save(output, format='PNG')
+    return base64.b64encode(output.getvalue()).decode('ascii'), {
+        'original_size': original_size, 'processed_size': list(im.size),
+        'resize_edge': resize_edge, 'max_edge': max_edge, 'enhancement': enhance,
+        'enhancement_parameters': settings, 'interpolation': 'lanczos', 'encoding': 'png'}
+
+
 def sidecar_context(image, max_chars):
     choices = [image.with_suffix('.sidecar'), Path(str(image) + '.sidecar')]
     for path in choices:
@@ -150,6 +234,11 @@ def main():
     root = args.images.expanduser().resolve()
     output = (args.output_dir or ((root if root.is_dir() else root.parent) / '_vlm_results')).expanduser().resolve()
     output.mkdir(parents=True, exist_ok=True)
+    if args.resize_image_edge < 0 or args.resize_image_edge > 4096:
+        raise ValueError('--resize-image-edge must be 0–4096')
+    if args.schema and args.include_sidecar:
+        raise ValueError('Schema benchmark must not include sidecar labels')
+    schema = read_schema(args.schema) if args.schema else None
     system_prompt = skill_context(args)
     prompt = read_text(args.prompt_file) if args.prompt_file else args.prompt
     items = gather_images(root, args.recursive)
@@ -174,32 +263,44 @@ def main():
                 note = sidecar_context(image, args.max_sidecar_chars)
                 if note:
                     user_prompt += '\n\n' + note
+            began = time.monotonic()
+            try:
+                encoded, preprocessing = preprocess_image(image, args.max_image_edge, args.resize_image_edge, args.image_enhance)
+            except (ImportError, OSError, ValueError) as exc:
+                failures += 1
+                print(f'[{n}/{len(items)}] preprocessing ERROR {rel}: {exc}', file=sys.stderr, flush=True)
+                continue
             body = {
                 'model': args.model,
                 'stream': False,
                 'messages': [
                     {'role': 'system', 'content': system_prompt},
-                    {'role': 'user', 'content': user_prompt, 'images': [image_base64(image, args.max_image_edge)]},
+                    {'role': 'user', 'content': user_prompt, 'images': [encoded]},
                 ],
                 'options': {'temperature': args.temperature, 'num_ctx': args.num_ctx},
                 'keep_alive': args.keep_alive,
             }
-            if args.json:
+            if schema is not None:
+                body['format'] = schema
+            elif args.json:
                 body['format'] = 'json'
-            began = time.monotonic()
             try:
                 response = post(args.host, '/api/chat', body, args.timeout)
                 content = response['message']['content']
                 parsed = None
-                if args.json:
+                if args.json or schema is not None:
                     try:
                         parsed = json.loads(content)
                     except (ValueError, TypeError):
                         pass
+                if schema is not None:
+                    validate_schema_result(parsed, schema)
                 result = {
                     'image': str(image), 'model': args.model, 'skill': str(args.skill) if args.skill else None,
                     'question': prompt, 'response': content,
-                    'data': parsed, 'elapsed_seconds': round(time.monotonic() - began, 3),
+                    'data': parsed, 'preprocessing': preprocessing,
+                    'schema': str(args.schema) if args.schema else None,
+                    'elapsed_seconds': round(time.monotonic() - began, 3),
                     'eval_count': response.get('eval_count'), 'prompt_eval_count': response.get('prompt_eval_count'),
                 }
                 destination.write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

@@ -153,12 +153,17 @@ class VlmTunnelTests(unittest.TestCase):
             (mouth/"references").mkdir(parents=True)
             (mouth/"SKILL.md").write_text("# Mouth experiment\n")
             (mouth/"references/states.md").write_text("aperture\n")
+            mouth2 = root/"vlm-skills"/"image-mouth-analysis-v2"
+            mouth2.mkdir()
+            (mouth2/"SKILL.md").write_text("# V2")
+            (mouth2/"schema.json").write_text("{}")
             blob = vlm.build_repo_skills_zip(root)
             self.assertEqual(vlm.check_skills_bytes(blob), blob)
             with zipfile.ZipFile(io.BytesIO(blob)) as bundle:
                 names = bundle.namelist()
                 self.assertIn("image-detailer-analysis/SKILL.md", names)
                 self.assertIn("image-detailer-analysis/references/states.md", names)
+                self.assertIn("image-mouth-analysis-v2/schema.json", names)
                 self.assertIn("image-mouth-analysis/SKILL.md", names)
                 self.assertIn("image-mouth-analysis/references/states.md", names)
                 self.assertIn("vlm-face-benchmark/benchmark_head_pose.py", names)

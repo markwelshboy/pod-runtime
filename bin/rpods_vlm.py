@@ -27,6 +27,7 @@ ALLOWED_DIRS = frozenset((
     "image-detailer-analysis-v1",
     "image-detailer-analysis-v2",
     "image-mouth-analysis",
+    "image-mouth-analysis-v2",
     "vlm-face-benchmark",
 ))
 MAX_ZIP_BYTES = 16 * 1024 * 1024
@@ -45,7 +46,7 @@ import tempfile
 import zipfile
 
 ALLOWED = {"image-detailer-analysis", "image-detailer-analysis-v1",
-           "image-detailer-analysis-v2", "image-mouth-analysis", "vlm-face-benchmark"}
+           "image-detailer-analysis-v2", "image-mouth-analysis", "image-mouth-analysis-v2", "vlm-face-benchmark"}
 MAX_BYTES = 16 * 1024 * 1024
 MAX_EXTRACTED = 32 * 1024 * 1024
 MAX_FILES = 500
@@ -265,15 +266,15 @@ def build_repo_skills_zip(source: str | Path) -> bytes:
     root = Path(source).expanduser().resolve(strict=True)
     files = []
     for name in ("image-detailer-analysis", "image-detailer-analysis-v1",
-                 "image-detailer-analysis-v2", "image-mouth-analysis"):
+                 "image-detailer-analysis-v2", "image-mouth-analysis", "image-mouth-analysis-v2"):
         folder = root / "vlm-skills" / name
         if not (folder / "SKILL.md").is_file():
             if name == "image-detailer-analysis":
                 raise ValueError("Image Playground repo has no active SKILL.md.")
             continue
-        for file in sorted(folder.rglob("*.md")):
+        for file in sorted(list(folder.rglob("*.md")) + ([folder/"schema.json"] if name == "image-mouth-analysis-v2" else [])):
             if file.is_symlink() or not file.is_file() or (
-                    not file.relative_to(folder).parts[0] in ("SKILL.md", "references")):
+                    not file.relative_to(folder).parts[0] in ("SKILL.md", "references", "schema.json")):
                 continue
             files.append((file, name + "/" + file.relative_to(folder).as_posix()))
     for name in BENCHMARK_FILES:
