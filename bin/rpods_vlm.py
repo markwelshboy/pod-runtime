@@ -26,6 +26,7 @@ ALLOWED_DIRS = frozenset((
     "image-detailer-analysis",
     "image-detailer-analysis-v1",
     "image-detailer-analysis-v2",
+    "image-mouth-analysis",
     "vlm-face-benchmark",
 ))
 MAX_ZIP_BYTES = 16 * 1024 * 1024
@@ -44,7 +45,7 @@ import tempfile
 import zipfile
 
 ALLOWED = {"image-detailer-analysis", "image-detailer-analysis-v1",
-           "image-detailer-analysis-v2", "vlm-face-benchmark"}
+           "image-detailer-analysis-v2", "image-mouth-analysis", "vlm-face-benchmark"}
 MAX_BYTES = 16 * 1024 * 1024
 MAX_EXTRACTED = 32 * 1024 * 1024
 MAX_FILES = 500
@@ -314,7 +315,7 @@ def build_repo_skills_zip(source: str | Path) -> bytes:
     root = Path(source).expanduser().resolve(strict=True)
     files = []
     for name in ("image-detailer-analysis", "image-detailer-analysis-v1",
-                 "image-detailer-analysis-v2"):
+                 "image-detailer-analysis-v2", "image-mouth-analysis"):
         folder = root / "vlm-skills" / name
         if not (folder / "SKILL.md").is_file():
             if name == "image-detailer-analysis":

@@ -109,12 +109,18 @@ class VlmTunnelTests(unittest.TestCase):
     def test_repo_skills_zip_contains_current_skill_and_benchmarks(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self.make_skill_repo(directory)
+            mouth = root/"vlm-skills"/"image-mouth-analysis"
+            (mouth/"references").mkdir(parents=True)
+            (mouth/"SKILL.md").write_text("# Mouth experiment\n")
+            (mouth/"references/states.md").write_text("aperture\n")
             blob = vlm.build_repo_skills_zip(root)
             self.assertEqual(vlm.check_skills_bytes(blob), blob)
             with zipfile.ZipFile(io.BytesIO(blob)) as bundle:
                 names = bundle.namelist()
                 self.assertIn("image-detailer-analysis/SKILL.md", names)
                 self.assertIn("image-detailer-analysis/references/states.md", names)
+                self.assertIn("image-mouth-analysis/SKILL.md", names)
+                self.assertIn("image-mouth-analysis/references/states.md", names)
                 self.assertIn("vlm-face-benchmark/benchmark_head_pose.py", names)
                 self.assertIn("vlm-face-benchmark/mouth_classifier.py", names)
                 self.assertIn("vlm-face-benchmark/face_scoring.py", names)
@@ -221,7 +227,13 @@ class VlmTunnelTests(unittest.TestCase):
                 command = vlm.skills_remote_command().replace(
                     "/opt/venv/bin/python /opt/venv/bin/python3",
                     str(venv / "python") + " " + str(venv / "python3"))
-            payload = vlm.check_skills_zip(self.make_zip(root))
+            payload = vlm.check_skills_zip(self.make_zip(root, {
+                "image-detailer-analysis/SKILL.md": "# Skill\n",
+                "image-detailer-analysis/references/states.md": "state\n",
+                "vlm-face-benchmark/README.md": "# Benchmark\n",
+                "image-mouth-analysis/SKILL.md": "# Mouth\n",
+                "image-mouth-analysis/references/states.md": "aperture\n",
+            }))
             result = subprocess.run(
                 ["/bin/sh", "-c", command], input=payload,
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=12,
@@ -229,7 +241,9 @@ class VlmTunnelTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr.decode())
             self.assertEqual((output/"image-detailer-analysis/SKILL.md").read_text(),
                              "# Skill\n")
-            self.assertIn(b"Installed 3 VLM skill/benchmark files", result.stdout)
+            self.assertEqual((output/"image-mouth-analysis/SKILL.md").read_text(), "# Mouth\n")
+            self.assertEqual((output/"image-mouth-analysis/references/states.md").read_text(), "aperture\n")
+            self.assertIn(b"Installed 5 VLM skill/benchmark files", result.stdout)
 
     def test_installer_and_worker_use_validated_python_not_os_python3(self):
         installer_path = BIN / "install_comfy_vlm.sh"
