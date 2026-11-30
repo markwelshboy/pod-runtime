@@ -283,8 +283,8 @@ def connect_or_tunnel(choice: PodChoice, ssh_key: str, args: argparse.Namespace)
             print("[rpods] WARNING: Image Playground checkout not found; "
                   "VLM skill sync skipped. Set IMAGE_PLAYGROUND_REPO or --vlm-repo.",
                   file=sys.stderr)
-    selected = set(args.tunnel or [])
-    if selected == {"pixlstash", "vlm"}:
+    selected = {"ip" if mode == "comfy" else mode for mode in (args.tunnel or [])}
+    if "pixlstash" in selected and "vlm" in selected:
         return pixlstash_tunnel.run_tunnel(
             ssh,
             local_comfy_port=args.local_port,
@@ -296,13 +296,24 @@ def connect_or_tunnel(choice: PodChoice, ssh_key: str, args: argparse.Namespace)
             worker_local_port=args.worker_local_port,
             worker_remote_port=args.worker_port,
         )
-    if selected == {"pixlstash"}:
+    if "pixlstash" in selected:
         return pixlstash_tunnel.run_tunnel(
             ssh,
             local_comfy_port=args.local_port,
             remote_comfy_port=args.comfy_port,
             pixlstash_port=args.pixlstash_port,
             remote_pixlstash_port=args.pixlstash_remote_port,
+        )
+    if "ip" in selected:
+        return pixlstash_tunnel.run_tunnel(
+            ssh,
+            local_comfy_port=args.local_port,
+            remote_comfy_port=args.comfy_port,
+            include_pixlstash=False,
+            ollama_local_port=args.ollama_local_port if "vlm" in selected else None,
+            ollama_remote_port=args.ollama_port,
+            worker_local_port=args.worker_local_port if "vlm" in selected else None,
+            worker_remote_port=args.worker_port,
         )
     if selected == {"vlm"}:
         return vlm_tunnel.run_tunnel(
@@ -345,9 +356,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="SSH private key (default: RENT_POD_SSH_KEY/RUNPOD_SSH_KEY/rent-pod default)",
     )
     parser.add_argument(
-        "--tunnel", nargs="+", choices=["pixlstash", "vlm"], metavar="MODE",
-        help="one or more SSH tunnels: pixlstash, vlm, or both; "
-             "example: --tunnel pixlstash vlm",
+        "--tunnel", nargs="+", choices=["ip", "comfy", "pixlstash", "vlm"], metavar="MODE",
+        help="one or more SSH tunnels: ip (alias comfy), pixlstash, vlm; "
+             "example: --tunnel ip vlm",
     )
     parser.add_argument(
         "--ollama-local-port", type=_tcp_port, default=47961, metavar="PORT",
@@ -386,7 +397,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--local-port", type=_tcp_port, default=47960, metavar="PORT",
-        help="local ComfyUI port for PixlStash (default: 47960, preserves your saved URL)",
+        help="local ComfyUI port for Image Playground/PixlStash (default: 47960)",
     )
     parser.add_argument(
         "--comfy-port", type=_tcp_port, default=8288, metavar="PORT",
@@ -414,15 +425,21 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--sync-skills uploads and exits; omit when using --tunnel")
     if args.no_sync_skills and (args.sync_skills or args.vlm_repo):
         parser.error("--no-sync-skills conflicts with explicit repo skill sync")
-    if args.tunnel and len(args.tunnel) != len(set(args.tunnel)):
-        parser.error("duplicate tunnel modes are not allowed")
-    if args.tunnel and "pixlstash" in args.tunnel and "vlm" in args.tunnel:
-        if args.local_port == args.ollama_local_port:
-            parser.error("local ComfyUI and Ollama tunnel ports must differ")
-    if args.tunnel and "vlm" in args.tunnel:
-        busy = {args.ollama_local_port, args.worker_local_port}
-        if len(busy) != 2 or ("pixlstash" in args.tunnel and args.local_port in busy):
-            parser.error("local ComfyUI, Ollama and worker ports must all differ")
+    if args.tunnel:
+        args.tunnel = ["ip" if mode == "comfy" else mode for mode in args.tunnel]
+        if len(args.tunnel) != len(set(args.tunnel)):
+            parser.error("duplicate tunnel modes are not allowed (ip and comfy are aliases)")
+        has_comfy = bool({"ip", "pixlstash"} & set(args.tunnel))
+        if "vlm" in args.tunnel:
+            busy = {args.ollama_local_port, args.worker_local_port}
+            if len(busy) != 2 or (has_comfy and args.local_port in busy):
+                parser.error("local ComfyUI, Ollama and worker ports must all differ")
+        if "pixlstash" in args.tunnel:
+            targets = {args.comfy_port}
+            if "vlm" in args.tunnel:
+                targets.update((args.ollama_port, args.worker_port))
+            if args.pixlstash_remote_port in targets:
+                parser.error("PixlStash reverse port conflicts with a remote forward target")
     api_key = os.environ.get("RUNPOD_API_KEY", "").strip()
     if not api_key:
         print("ERROR: RUNPOD_API_KEY is required.", file=sys.stderr)

@@ -142,6 +142,49 @@ class PixlStashTunnelTests(unittest.TestCase):
         })
         self.assertIn("root@103.196.86.5", runner.call_args.args[0])
 
+    def test_ip_only_and_ip_vlm_never_discover_or_reverse_pixlstash(self):
+        import rpods_vlm as vlm
+        for with_vlm in (False, True):
+            with self.subTest(with_vlm=with_vlm):
+                fake = mock.Mock()
+                fake.poll.return_value = None
+                fake.wait.side_effect = [KeyboardInterrupt, 0]
+                with mock.patch.object(pix, "discover_pixlstash_port", side_effect=AssertionError("PixlStash is offline")) as discovery, \
+                     mock.patch.object(pix, "_remote_pixlstash_responds") as reverse, \
+                     mock.patch.object(pix, "_comfy_responds", return_value=True), \
+                     mock.patch.object(vlm, "is_ollama", return_value=True) as ollama, \
+                     mock.patch.object(vlm, "is_worker", return_value=True) as worker, \
+                     mock.patch.object(pix.subprocess, "Popen", return_value=fake) as launch:
+                    self.assertEqual(pix.run_tunnel(
+                        self.base, include_pixlstash=False,
+                        ollama_local_port=47961 if with_vlm else None,
+                        worker_local_port=47962 if with_vlm else None), 130)
+                discovery.assert_not_called()
+                reverse.assert_not_called()
+                cmd = launch.call_args.args[0]
+                self.assertNotIn("-R", cmd)
+                self.assertEqual(cmd.count("-L"), 3 if with_vlm else 1)
+                self.assertIn("127.0.0.1:47960:127.0.0.1:8288", cmd)
+                if with_vlm:
+                    self.assertIn("127.0.0.1:47961:127.0.0.1:11434", cmd)
+                    self.assertIn("127.0.0.1:47962:127.0.0.1:8765", cmd)
+                    ollama.assert_called_once_with(47961)
+                    worker.assert_called_once_with(47962)
+                else:
+                    ollama.assert_not_called()
+                    worker.assert_not_called()
+                fake.terminate.assert_called_once()
+
+    def test_composed_tunnel_rejects_port_conflicts(self):
+        with self.assertRaisesRegex(ValueError, "ports must differ"):
+            pix.tunnel_argv(self.base, local_comfy_port=47960,
+                            remote_comfy_port=8288, local_pixlstash_port=None,
+                            remote_pixlstash_port=64404, local_worker_port=47960)
+        with self.assertRaisesRegex(ValueError, "reverse endpoint"):
+            pix.tunnel_argv(self.base, local_comfy_port=47960,
+                            remote_comfy_port=8288, local_pixlstash_port=61234,
+                            remote_pixlstash_port=8765, local_worker_port=47962)
+
     def test_run_tunnel_stops_ssh_on_interrupt(self):
         fake = mock.Mock()
         fake.poll.return_value = None

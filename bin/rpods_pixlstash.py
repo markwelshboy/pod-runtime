@@ -160,52 +160,49 @@ def discover_pixlstash_port(explicit: int | None = None) -> int:
 def tunnel_argv(
     ssh_base: list[str],
     *,
-    local_comfy_port: int,
+    local_comfy_port: int | None,
     remote_comfy_port: int,
-    local_pixlstash_port: int,
+    local_pixlstash_port: int | None,
     remote_pixlstash_port: int,
     local_ollama_port: int | None = None,
     remote_ollama_port: int = 11434,
     local_worker_port: int | None = None,
     remote_worker_port: int = 8765,
 ) -> list[str]:
-    """Add SSH tunnel options before the final remote destination."""
-    if not ssh_base or not ssh_base[-1].startswith("root@"):
+    """Compose one loopback-only SSH connection from the requested services."""
+    if not ssh_base or ssh_base[0] != "ssh" or not ssh_base[-1].startswith("root@"):
         raise ValueError("expected rpods SSH command ending in root@<host>")
-    local_comfy_port = valid_port(local_comfy_port)
-    remote_comfy_port = valid_port(remote_comfy_port)
-    local_pixlstash_port = valid_port(local_pixlstash_port)
-    remote_pixlstash_port = valid_port(remote_pixlstash_port)
-    if local_ollama_port is not None:
-        local_ollama_port = valid_port(local_ollama_port)
-        remote_ollama_port = valid_port(remote_ollama_port)
-        if local_ollama_port == local_comfy_port:
-            raise ValueError("Ollama and ComfyUI local tunnel ports must differ.")
-        if remote_ollama_port == remote_pixlstash_port:
-            raise ValueError("Ollama remote port conflicts with PixlStash reverse endpoint.")
-    if local_worker_port is not None:
-        local_worker_port = valid_port(local_worker_port)
-        remote_worker_port = valid_port(remote_worker_port)
-        if local_worker_port in {local_comfy_port, local_ollama_port}:
-            raise ValueError("Worker local port must differ from ComfyUI/Ollama.")
-    return [
-        *ssh_base[:-1],
-        "-N", "-T",
+    forwards = [
+        (valid_port(local), valid_port(remote))
+        for local, remote in (
+            (local_comfy_port, remote_comfy_port),
+            (local_ollama_port, remote_ollama_port),
+            (local_worker_port, remote_worker_port),
+        )
+        if local is not None
+    ]
+    if not forwards:
+        raise ValueError("At least one forward is required.")
+    if len({local for local, _ in forwards}) != len(forwards):
+        raise ValueError("ComfyUI, Ollama and VLM worker local ports must differ.")
+    reverse = []
+    if local_pixlstash_port is not None:
+        local_pixlstash_port = valid_port(local_pixlstash_port)
+        remote_pixlstash_port = valid_port(remote_pixlstash_port)
+        if remote_pixlstash_port in {remote for _, remote in forwards}:
+            raise ValueError("Remote forward port conflicts with PixlStash reverse endpoint.")
+        if local_pixlstash_port in {local for local, _ in forwards}:
+            raise ValueError("PixlStash API port conflicts with a local forward.")
+        reverse = ["-R", f"127.0.0.1:{remote_pixlstash_port}:127.0.0.1:{local_pixlstash_port}"]
+    command = [
+        *ssh_base[:-1], "-N", "-T",
         "-o", "ExitOnForwardFailure=yes",
         "-o", "ServerAliveInterval=30",
         "-o", "ServerAliveCountMax=3",
-        "-L", f"127.0.0.1:{local_comfy_port}:127.0.0.1:{remote_comfy_port}",
-        *(
-            ["-L", f"127.0.0.1:{local_ollama_port}:127.0.0.1:{remote_ollama_port}"]
-            if local_ollama_port is not None else []
-        ),
-        *(
-            ["-L", f"127.0.0.1:{local_worker_port}:127.0.0.1:{remote_worker_port}"]
-            if local_worker_port is not None else []
-        ),
-        "-R", f"127.0.0.1:{remote_pixlstash_port}:127.0.0.1:{local_pixlstash_port}",
-        ssh_base[-1],
     ]
+    for local, remote in forwards:
+        command.extend(("-L", f"127.0.0.1:{local}:127.0.0.1:{remote}"))
+    return [*command, *reverse, ssh_base[-1]]
 
 
 def _comfy_responds(port: int) -> bool:
@@ -242,7 +239,7 @@ def _remote_pixlstash_responds(ssh_base: list[str], remote_port: int) -> bool:
 def run_tunnel(
     ssh_base: list[str],
     *,
-    local_comfy_port: int = 47960,
+    local_comfy_port: int | None = 47960,
     remote_comfy_port: int = 8288,
     pixlstash_port: int | None = None,
     remote_pixlstash_port: int = 64404,
@@ -250,9 +247,12 @@ def run_tunnel(
     ollama_remote_port: int = 11434,
     worker_local_port: int | None = None,
     worker_remote_port: int = 8765,
+    include_pixlstash: bool = True,
 ) -> int:
-    """Keep a foreground, self-contained bidirectional SSH tunnel alive."""
-    local_port = discover_pixlstash_port(pixlstash_port)
+    """Keep a foreground SSH tunnel alive; the PixlStash reverse is optional."""
+    from rpods_vlm import is_ollama, is_worker
+
+    local_port = discover_pixlstash_port(pixlstash_port) if include_pixlstash else None
     command = tunnel_argv(
         ssh_base,
         local_comfy_port=local_comfy_port,
@@ -264,14 +264,17 @@ def run_tunnel(
         local_worker_port=worker_local_port,
         remote_worker_port=worker_remote_port,
     )
-    print(f"[rpods] PixlStash API found at 127.0.0.1:{local_port}/version")
-    print(f"[rpods] PixlStash -> ComfyUI: http://127.0.0.1:{local_comfy_port}"
-          f"  (pod 127.0.0.1:{remote_comfy_port})")
-    print(f"[rpods] ComfyUI -> PixlStash: pod 127.0.0.1:{remote_pixlstash_port}"
-          f"  (local 127.0.0.1:{local_port})")
+    if include_pixlstash:
+        print(f"[rpods] PixlStash API found at 127.0.0.1:{local_port}/version")
+    if local_comfy_port is not None:
+        print(f"[rpods] Pod ComfyUI -> local: http://127.0.0.1:{local_comfy_port}"
+              f" (pod 127.0.0.1:{remote_comfy_port})")
+    if include_pixlstash:
+        print(f"[rpods] ComfyUI -> PixlStash: pod 127.0.0.1:{remote_pixlstash_port}"
+              f" (local 127.0.0.1:{local_port})")
     if ollama_local_port is not None:
         print(f"[rpods] Pod Ollama -> local: http://127.0.0.1:{ollama_local_port}"
-              f"  (pod 127.0.0.1:{ollama_remote_port})")
+              f" (pod 127.0.0.1:{ollama_remote_port})")
     if worker_local_port is not None:
         print(f"[rpods] Pod VLM worker -> local: http://127.0.0.1:{worker_local_port}"
               f" (pod 127.0.0.1:{worker_remote_port})")
@@ -285,58 +288,52 @@ def run_tunnel(
         return 1
 
     try:
-        ready = False
-        for _ in range(35):
-            if process.poll() is not None:
-                print(
-                    f"[rpods] SSH tunnel exited (status {process.returncode}). "
-                    "A port may already be in use or SSH forwarding disallowed.",
-                    file=sys.stderr,
-                )
-                return process.returncode or 1
-            if _comfy_responds(local_comfy_port):
-                ready = True
-                break
-            time.sleep(0.25)
-
-        if ready:
-            print("[rpods] ComfyUI forward: OK (/system_stats)")
-        else:
-            print("[rpods] WARNING: Forward is open, but ComfyUI did not answer "
-                  f"on local port {local_comfy_port}; it may still be starting.",
-                  file=sys.stderr)
+        # Wait for the primary requested service, then probe every other
+        # requested service independently. A missing service is a warning,
+        # not a reason to tear down working forwards.
+        probes = []
+        if local_comfy_port is not None:
+            probes.append((_comfy_responds, local_comfy_port,
+                           "ComfyUI forward: OK (/system_stats)",
+                           "ComfyUI did not answer; it may still be starting."))
+        if ollama_local_port is not None:
+            probes.append((is_ollama, ollama_local_port,
+                           "Ollama forward: OK (/api/version)",
+                           "Ollama did not answer; run 'start-ollama' on the pod."))
+        if worker_local_port is not None:
+            probes.append((is_worker, worker_local_port,
+                           "VLM worker forward: OK (/health)",
+                           "VLM worker unavailable; check /workspace/logs/vlm-worker.log on the pod."))
+        for index, (probe, port, success, warning) in enumerate(probes):
+            ready = False
+            for _ in range(35 if index == 0 else 1):
+                if process.poll() is not None:
+                    print(f"[rpods] SSH tunnel exited (status {process.returncode}); "
+                          "check port conflicts or SSH forwarding.", file=sys.stderr)
+                    return process.returncode or 1
+                if probe(port):
+                    ready = True
+                    break
+                if index == 0:
+                    time.sleep(0.25)
+            if ready:
+                print(f"[rpods] {success}")
+            else:
+                print(f"[rpods] WARNING: {warning} (local port {port})", file=sys.stderr)
         if process.poll() is not None:
             return process.returncode or 1
-
-        if _remote_pixlstash_responds(ssh_base, remote_pixlstash_port):
-            print("[rpods] PixlStash reverse: OK (/version from pod)")
-        else:
-            print(
-                "[rpods] WARNING: Reverse PixlStash probe failed; check that "
-                f"the pod can curl 127.0.0.1:{remote_pixlstash_port}/version. "
-                "The tunnel remains open for diagnosis.",
-                file=sys.stderr,
-            )
-        if ollama_local_port is not None:
-            # Lazy import avoids a cycle: rpods_vlm reuses our port validation.
-            from rpods_vlm import is_ollama
-            if is_ollama(ollama_local_port):
-                print("[rpods] Ollama forward: OK (/api/version)")
+        if include_pixlstash:
+            if _remote_pixlstash_responds(ssh_base, remote_pixlstash_port):
+                print("[rpods] PixlStash reverse: OK (/version from pod)")
             else:
-                print("[rpods] WARNING: Ollama did not answer via forwarded "
-                      "127.0.0.1. Run 'start-ollama' on the pod.", file=sys.stderr)
-        if worker_local_port is not None:
-            from rpods_vlm import is_worker
-            if is_worker(worker_local_port):
-                print("[rpods] VLM worker forward: OK (/health)")
-            else:
-                print("[rpods] WARNING: VLM worker not reachable through tunnel.",
-                      file=sys.stderr)
+                print("[rpods] WARNING: Reverse PixlStash probe failed; check "
+                      f"pod 127.0.0.1:{remote_pixlstash_port}/version. "
+                      "The tunnel remains open for diagnosis.", file=sys.stderr)
         print("[rpods] Tunnel active; leave this terminal open. Ctrl+C to stop.")
         sys.stdout.flush()
         return process.wait()
     except KeyboardInterrupt:
-        print("\n[rpods] Closing PixlStash tunnel...")
+        print("\n[rpods] Closing SSH tunnel...")
         return 130
     finally:
         if process.poll() is None:

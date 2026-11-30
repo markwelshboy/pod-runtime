@@ -94,6 +94,46 @@ class VlmTunnelTests(unittest.TestCase):
             self.assertEqual(rpods.connect_or_tunnel(self.choice, "/tmp/key", args), 0)
         self.assertEqual(tunnel.call_args.kwargs["local_ollama_port"], 47961)
 
+    def test_ip_combinations_and_alias_dispatch(self):
+        for modes in (["ip"], ["comfy"], ["ip", "vlm"], ["vlm", "comfy"],
+                      ["ip", "pixlstash"], ["pixlstash", "ip", "vlm"]):
+            with self.subTest(modes=modes):
+                args = rpods.build_parser().parse_args([
+                    "--tunnel", *modes, "--no-sync-skills",
+                    "--local-port", "18188", "--comfy-port", "8188"])
+                with mock.patch.object(rpods, "ssh_argv", return_value=self.base), \
+                     mock.patch.object(pix, "run_tunnel", return_value=0) as tunnel:
+                    self.assertEqual(rpods.connect_or_tunnel(self.choice, "/tmp/key", args), 0)
+                kwargs = tunnel.call_args.kwargs
+                self.assertEqual(kwargs["local_comfy_port"], 18188)
+                self.assertEqual(kwargs["remote_comfy_port"], 8188)
+                self.assertEqual(kwargs.get("include_pixlstash", True), "pixlstash" in modes)
+                self.assertEqual(kwargs.get("ollama_local_port"), 47961 if "vlm" in modes else None)
+                self.assertEqual(kwargs.get("worker_local_port"), 47962 if "vlm" in modes else None)
+
+    def test_ip_alias_duplicates_and_port_collisions_rejected_before_api(self):
+        for argv in (["--tunnel", "ip", "comfy"],
+                     ["--tunnel", "ip", "vlm", "--local-port", "47962"],
+                     ["--tunnel", "comfy", "vlm", "--local-port", "47961"],
+                     ["--tunnel", "pixlstash", "ip", "vlm",
+                      "--pixlstash-remote-port", "8765"]):
+            with self.subTest(argv=argv), mock.patch("sys.stderr"):
+                with self.assertRaises(SystemExit) as error:
+                    rpods.main(argv)
+                self.assertEqual(error.exception.code, 2)
+
+    def test_ip_vlm_syncs_before_tunnel_without_pixlstash(self):
+        args = rpods.build_parser().parse_args(["--tunnel", "ip", "vlm"])
+        calls = []
+        with mock.patch.object(rpods, "ssh_argv", return_value=self.base), \
+             mock.patch.object(vlm, "find_image_playground_repo", return_value=Path("/repo")), \
+             mock.patch.object(vlm, "build_repo_skills_zip", return_value=b"zip"), \
+             mock.patch.object(vlm, "push_skills_payload", side_effect=lambda *a, **k: calls.append("sync")), \
+             mock.patch.object(pix, "run_tunnel", side_effect=lambda *a, **k: calls.append("tunnel") or 0) as tunnel:
+            self.assertEqual(rpods.connect_or_tunnel(self.choice, "/tmp/key", args), 0)
+        self.assertEqual(calls, ["sync", "tunnel"])
+        self.assertFalse(tunnel.call_args.kwargs["include_pixlstash"])
+
     def make_skill_repo(self, folder):
         root = Path(folder) / "Image-Compare"
         skill = root/"vlm-skills"/"image-detailer-analysis"

@@ -158,76 +158,26 @@ def is_worker(port: int) -> bool:
 def tunnel_argv(ssh_base: list[str], *, local_ollama_port: int = 47961,
                 remote_ollama_port: int = 11434, local_worker_port: int = 47962,
                 remote_worker_port: int = 8765) -> list[str]:
-    if not ssh_base or ssh_base[0] != "ssh" or not ssh_base[-1].startswith("root@"):
-        raise ValueError("Expected an SSH command ending in root@<pod>.")
-    local_ollama_port = valid_port(local_ollama_port)
-    remote_ollama_port = valid_port(remote_ollama_port)
-    local_worker_port = valid_port(local_worker_port)
-    remote_worker_port = valid_port(remote_worker_port)
-    if local_worker_port == local_ollama_port:
-        raise ValueError("Ollama and VLM worker local ports must differ.")
-    return [*ssh_base[:-1], "-N", "-T",
-            "-o", "ExitOnForwardFailure=yes",
-            "-o", "ServerAliveInterval=30",
-            "-o", "ServerAliveCountMax=3",
-            "-L", f"127.0.0.1:{local_ollama_port}:127.0.0.1:{remote_ollama_port}",
-            "-L", f"127.0.0.1:{local_worker_port}:127.0.0.1:{remote_worker_port}",
-            ssh_base[-1]]
+    from rpods_pixlstash import tunnel_argv as compose_tunnel
+
+    return compose_tunnel(
+        ssh_base, local_comfy_port=None, remote_comfy_port=8288,
+        local_pixlstash_port=None, remote_pixlstash_port=64404,
+        local_ollama_port=local_ollama_port, remote_ollama_port=remote_ollama_port,
+        local_worker_port=local_worker_port, remote_worker_port=remote_worker_port,
+    )
 
 
 def run_tunnel(ssh_base: list[str], *, local_ollama_port: int = 47961,
                remote_ollama_port: int = 11434, local_worker_port: int = 47962,
                remote_worker_port: int = 8765) -> int:
-    command = tunnel_argv(
-        ssh_base, local_ollama_port=local_ollama_port,
-        remote_ollama_port=remote_ollama_port,
-        local_worker_port=local_worker_port, remote_worker_port=remote_worker_port)
-    print(f"[rpods] Pod Ollama -> local: http://127.0.0.1:{local_ollama_port}"
-          f" (pod 127.0.0.1:{remote_ollama_port})")
-    print(f"[rpods] Pod VLM worker -> local: http://127.0.0.1:{local_worker_port}"
-          f" (pod 127.0.0.1:{remote_worker_port})")
-    print("[rpods] All services bind to local loopback only. Ctrl+C to close.")
-    sys.stdout.flush()
-    try:
-        process = subprocess.Popen(command)
-    except OSError as exc:
-        print(f"[rpods] ERROR starting SSH tunnel: {exc}", file=sys.stderr)
-        return 1
-    try:
-        ready = False
-        for _ in range(35):
-            if process.poll() is not None:
-                print("[rpods] SSH tunnel exited (%s); check port or forwarding." %
-                      process.returncode, file=sys.stderr)
-                return process.returncode or 1
-            if is_ollama(local_ollama_port):
-                ready = True
-                break
-            time.sleep(0.25)
-        if ready:
-            print("[rpods] Ollama forward: OK (/api/version)")
-        else:
-            print("[rpods] WARNING: Ollama did not answer through SSH. "
-                  "On the pod run 'start-ollama'.", file=sys.stderr)
-        if is_worker(local_worker_port):
-            print("[rpods] VLM worker forward: OK (/health)")
-        else:
-            print("[rpods] WARNING: VLM worker unavailable; check "
-                  "/workspace/logs/vlm-worker.log on the pod.", file=sys.stderr)
-        print("[rpods] Tunnel active; leave this terminal open. Ctrl+C to stop.")
-        sys.stdout.flush()
-        return process.wait()
-    except KeyboardInterrupt:
-        print("\n[rpods] Closing Ollama tunnel...")
-        return 130
-    finally:
-        if process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(timeout=4)
-            except subprocess.TimeoutExpired:
-                process.kill()
-                process.wait()
+    from rpods_pixlstash import run_tunnel as run_services
+
+    return run_services(
+        ssh_base, local_comfy_port=None, include_pixlstash=False,
+        ollama_local_port=local_ollama_port, ollama_remote_port=remote_ollama_port,
+        worker_local_port=local_worker_port, worker_remote_port=remote_worker_port,
+    )
 
 
 def check_skills_zip(path: str | Path) -> bytes:

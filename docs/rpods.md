@@ -1,4 +1,4 @@
-# `rpods`: reconnect and PixlStash ↔ ComfyUI tunnel
+# `rpods`: reconnect and composable ComfyUI / VLM tunnels
 
 `rpods` lists SSH-ready RunPod Pods and opens a shell to a chosen Pod. Its
 `--tunnel pixlstash` mode instead creates a **foreground, bidirectional SSH
@@ -6,6 +6,26 @@ tunnel** between PixlStash Desktop on ddraigPC (Windows), the SSH client in
 WSL2, and ComfyUI on RunPod.
 
 ## Quick start
+
+For Image Playground without starting PixlStash Desktop:
+
+```bash
+rpods --tunnel ip vlm   # ComfyUI + Ollama + VLM worker
+rpods --tunnel ip       # ComfyUI only (comfy is an alias for ip)
+rpods --tunnel vlm      # Ollama + VLM worker only
+```
+
+All use one foreground SSH tunnel, with no local application required at
+startup. Add `pixlstash` only when its desktop reverse API is needed;
+`rpods --tunnel pixlstash ip vlm` forwards ComfyUI only once. The existing
+`rpods --tunnel pixlstash vlm` remains equivalent. All endpoints use loopback.
+
+For Open WebUI running directly in the same WSL environment, add an Ollama
+connection with base URL `http://127.0.0.1:47961` in Admin Panel → Settings →
+Connections. No API key is required for the loopback Ollama server. Keep the
+VLM tunnel active; the worker port 47962 is not an Ollama API.
+
+### PixlStash Desktop
 
 Start PixlStash Desktop and the selected ComfyUI instance on RunPod, then run:
 
@@ -87,7 +107,9 @@ All tunnel options:
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `--tunnel pixlstash` | off | Bidirectional tunnel instead of a shell |
+| `--tunnel ip` (or `comfy`) | off | ComfyUI forward only; no desktop dependency |
+| `--tunnel vlm` | off | Ollama and VLM worker forwards |
+| `--tunnel pixlstash` | off | ComfyUI forward plus PixlStash reverse; requires desktop |
 | `--local-port PORT` | `47960` | Windows/WSL local ComfyUI URL port |
 | `--comfy-port PORT` | `8288` | Target ComfyUI port **inside** RunPod |
 | `--pixlstash-port PORT` | autodetect | Current Windows PixlStash REST API port |
@@ -96,7 +118,7 @@ All tunnel options:
 
 ## Verification and troubleshooting
 
-The command:
+The PixlStash mode:
 
 1. Discovers the API on local `/version`.
 2. Starts SSH with `-N -T`, loopback-only `-L` and `-R`,
@@ -158,7 +180,7 @@ Pick the pod as usual. This creates ONE tunnel session with:
 | Ollama forward | 127.0.0.1:47961 | 127.0.0.1:11434 |
 | PixlStash reverse | Current local PixlStash API (autodiscovered) | Fixed 127.0.0.1:64404 |
 
-For Ollama without PixlStash (no desktop app required):
+For Ollama and the analysis worker without PixlStash (no desktop app required):
 
 ~~~bash
 rpods --tunnel vlm
@@ -267,11 +289,13 @@ Connection:
 rpods --tunnel pixlstash vlm
 ~~~
 
-Or omit PixlStash entirely:
+Or omit PixlStash entirely while retaining all three forward services:
 
 ~~~bash
-rpods --tunnel vlm
+rpods --tunnel ip vlm
 ~~~
+
+For the VLM services only (no ComfyUI forward), use `rpods --tunnel vlm`.
 
 Check:
 
@@ -394,7 +418,7 @@ independent /opt/venv environment.
 
 ### Auto-sync Image Playground VLM skills on connection (no downloaded ZIP)
 
-`rpods --tunnel pixlstash vlm` and `rpods --tunnel vlm` now **automatically
+Any tunnel including `vlm` (including `rpods --tunnel ip vlm`) will **automatically
 upload the latest analysis skills directly from the local Image Playground
 checkout BEFORE opening the tunnel**. No need to open Curate, download
 `skill.zip`, stop a running SSH tunnel, or manage a second ZIP file.
@@ -475,7 +499,7 @@ add `libegl1` to its original OS `apt-get install` package list.
 Image Playground's experimental 3-state mouth forest is **not committed**
 to public Git. When a locally trained model exists at
 `~/git/Image-Compare/vlm-face-benchmark/models/mouth_geometry_v1.json`,
-a normal `rpods --tunnel pixlstash vlm` or `rpods --sync-skills` now
+a normal `rpods --tunnel ip vlm`, `rpods --tunnel pixlstash vlm` or `rpods --sync-skills` now
 includes this file alongside `mouth_classifier.py` automatically.
 The importer rejects symlinked/oversized model files; the on-pod
 classifier validates its non-executable JSON artifact before loading.
