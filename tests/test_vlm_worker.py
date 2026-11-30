@@ -118,6 +118,13 @@ class WorkerTests(unittest.TestCase):
             archive.write_bytes(dual_bundle(include_face=False))
             self.assertEqual(w.safe_zip(archive,root/"all-fallback"),2)
 
+    def test_worker_requests_native_mouth_schema_and_partial_fusion(self):
+        source = (BIN/"vlm_worker.py").read_text()
+        for marker in ('"--mouth-crops"', '"mouth-v2"', '"--schema"',
+                       '"--mouth-results"', '"--temperature", "0"',
+                       '"--max-image-edge", "0"'):
+            self.assertIn(marker, source)
+
     def test_job_id_rejects_path_injection(self):
         for bad in ("../../../etc/passwd", "b"*33, "hello", "ABC", ""):
             with self.assertRaises(ValueError):

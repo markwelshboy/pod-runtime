@@ -311,7 +311,7 @@ class Worker:
                  "--skill", str(self.skills/"image-detailer-analysis"),
                  "--output-dir", str(results), "--model", model, "--json",
                  "--num-ctx", "8192", "--max-image-edge", "768",
-                 "--skip-existing"], progress=True)
+                 "--skip-existing", "--leave-loaded"], progress=True)
             self.save(job_id, stage="qwen-complete")
             if geometry:
                 geometry_python = os.getenv("VLM_GEOMETRY_PYTHON", "/opt/venv/bin/python")
@@ -325,15 +325,35 @@ class Worker:
                 reasons = []
                 if head_model.is_file():
                     try:
+                        # Rebuild crops on resume; existing V2 results still match
+                        # the immutable job images and same crop procedure.
+                        crops = root/"mouth-crops"
+                        if crops.exists():
+                            shutil.rmtree(crops)
                         self._stage(job_id, "head-pose",
                             [geometry_python, str(bench/"benchmark_head_pose.py"),
                              "--images", str(root/"images"), "--model", str(head_model),
                              "--orientation-results", str(results), "--limit", "0",
-                             "--output-dir", str(root/"head")])
+                             "--output-dir", str(root/"head"), "--mouth-crops", str(crops)])
                     except RuntimeError as exc:
                         reasons.append(str(exc))
                 else:
                     reasons.append("MediaPipe .task model is not installed.")
+                mouth_skill = self.skills/"image-mouth-analysis-v2"
+                crops = root/"mouth-crops"
+                if (crops.is_dir() and any(p.is_file() for p in crops.iterdir())
+                        and (mouth_skill/"schema.json").is_file()):
+                    try:
+                        self._stage(job_id, "mouth-v2",
+                            [sys.executable, str(script), "--images", str(crops),
+                             "--skill", str(mouth_skill), "--schema", str(mouth_skill/"schema.json"),
+                             "--output-dir", str(root/"mouth-v2"), "--model", model,
+                             "--json", "--num-ctx", "8192", "--max-image-edge", "0",
+                             "--temperature", "0", "--skip-existing"])
+                    except RuntimeError as exc:
+                        reasons.append(str(exc))
+                else:
+                    reasons.append("Localized mouth V2 unavailable (no crops or skill schema).")
                 if gaze_model.is_file():
                     try:
                         self._stage(job_id, "l2cs",
@@ -345,16 +365,17 @@ class Worker:
                         reasons.append(str(exc))
                 else:
                     reasons.append("L2CS checkpoint is not installed.")
-                if (root/"head/head-pose.json").is_file() and (root/"gaze/gaze-benchmark.json").is_file():
-                    try:
-                        self._stage(job_id, "fusion",
-                            [sys.executable, str(bench/"fuse_gaze_reviews.py"),
-                             "--vlm-results", str(results),
-                             "--head-report", str(root/"head/head-pose.json"),
-                             "--gaze-report", str(root/"gaze/gaze-benchmark.json"),
-                             "--output-dir", str(root/"fused")])
-                    except RuntimeError as exc:
-                        reasons.append(str(exc))
+                try:
+                    command = [sys.executable, str(bench/"fuse_gaze_reviews.py"),
+                               "--vlm-results", str(results), "--output-dir", str(root/"fused")]
+                    for flag, report in (("--head-report", root/"head/head-pose.json"),
+                                         ("--gaze-report", root/"gaze/gaze-benchmark.json"),
+                                         ("--mouth-results", root/"mouth-v2")):
+                        if report.exists():
+                            command.extend([flag, str(report)])
+                    self._stage(job_id, "fusion", command)
+                except RuntimeError as exc:
+                    reasons.append(str(exc))
                 if reasons:
                     self.save(job_id, message="Geometry unavailable/incomplete: " +
                               "; ".join(reasons)[:1000])
