@@ -227,6 +227,7 @@ BENCHMARK_FILES = (
     "benchmark_gaze_l2cs.py", "benchmark_head_pose.py",
     "fuse_gaze_reviews.py", "gaze_geometry.py",
     "calibrate_gaze_frames.py", "mouth_classifier.py",
+    "mouth_features.py", "train_mouth_classifier.py", "prepare_mouth_training.py",
     "L2CS-LICENSE.txt", "README.md",
 )
 
