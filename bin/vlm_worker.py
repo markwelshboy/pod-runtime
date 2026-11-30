@@ -356,11 +356,13 @@ class Worker:
                     reasons.append("Localized mouth V2 unavailable (no crops or skill schema).")
                 if gaze_model.is_file():
                     try:
-                        self._stage(job_id, "l2cs",
-                            [geometry_python, str(bench/"benchmark_gaze_l2cs.py"),
+                        command=[geometry_python, str(bench/"benchmark_gaze_l2cs.py"),
                              "--images", str(root/"images"), "--weights", str(gaze_model),
                              "--device", os.getenv("VLM_GAZE_DEVICE", "cuda"),
-                             "--limit", "0", "--output-dir", str(root/"gaze")])
+                             "--limit", "0", "--output-dir", str(root/"gaze")]
+                        if (root/"head/head-pose.json").is_file():
+                            command.extend(["--head-report",str(root/"head/head-pose.json")])
+                        self._stage(job_id, "l2cs", command)
                     except RuntimeError as exc:
                         reasons.append(str(exc))
                 else:
