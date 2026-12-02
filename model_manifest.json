@@ -840,6 +840,10 @@
         "path": "{LORAS_DIR}/Krea-2/bfs_head_swap_v1.1_krea2.safetensors"
       },
       {
+        "url": "https://huggingface.co/sisniha/BFS-Best-Face-Swap/resolve/main/bfs_body_swap_v1_krea2.safetensors",
+        "path": "{LORAS_DIR}/Krea-2/bfs_body_swap_v1_krea2.safetensors"
+      },
+      {
         "url": "https://huggingface.co/thedeoxen/Krea-2-pose-controlnet/resolve/main/krea2_turbo_openpose_controlnet.safetensors",
         "path": "{CONTROLNET_DIR}/Krea-2/krea2_turbo_openpose_controlnet.safetensors"
       }
