@@ -600,6 +600,10 @@
     "comfyui-krea2-ostris-edit": {
       "remote": "https://github.com/ostris/comfyui-krea2-ostris-edit.git",
       "local": "ComfyUI-Krea2-Ostris-Edit"
+    },
+    "comfyui-kandinsky-image-sr": {
+      "remote": "https://github.com/kandinskylab/kandinsky-image-sr.git",
+      "local": "ComfyUI-Kandinsky-Image-SR"
     }
   },
   "sets": {
@@ -738,7 +742,8 @@
       "comfyui-eulerdiscretescheduler",
       "comfyui-ultimatesdupscale",
       "comfyui-seedvr2-videoupscaler",
-      "comfyui-seedvr2-tilingupscaler"
+      "comfyui-seedvr2-tilingupscaler",
+      "comfyui-kandinsky-image-sr"
     ],
     "krea2-lonecat": [
       "comfyui-ultimatesdupscale",
