@@ -604,6 +604,10 @@
     "comfyui-kandinsky-image-sr": {
       "remote": "https://github.com/kandinskylab/kandinsky-image-sr.git",
       "local": "ComfyUI-Kandinsky-Image-SR"
+    },
+    "comfyui-fl-kandinsky-sr": {
+      "remote": "https://github.com/filliptm/ComfyUI-FL-KandinskySR.git",
+      "local": "ComfyUI-FL-KandinskySR"
     }
   },
   "sets": {
@@ -743,7 +747,7 @@
       "comfyui-ultimatesdupscale",
       "comfyui-seedvr2-videoupscaler",
       "comfyui-seedvr2-tilingupscaler",
-      "comfyui-kandinsky-image-sr"
+      "comfyui-fl-kandinsky-sr"
     ],
     "krea2-lonecat": [
       "comfyui-ultimatesdupscale",
