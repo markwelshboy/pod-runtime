@@ -76,7 +76,8 @@
     },
     "was-node-suite-comfyui": {
       "remote": "https://github.com/WASasquatch/was-node-suite-comfyui.git",
-      "local": "was-node-suite-comfyui"
+      "local": "was-node-suite-comfyui",
+      "ref": "28148c9c0275fc134f4d97cc4ba6720379c0ab68"
     },
     "comfyui-logic": {
       "remote": "https://github.com/theUpsider/ComfyUI-Logic.git",
