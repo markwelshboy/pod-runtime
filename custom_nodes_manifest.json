@@ -609,6 +609,14 @@
     "comfyui-fl-kandinsky-sr": {
       "remote": "https://github.com/filliptm/ComfyUI-FL-KandinskySR.git",
       "local": "ComfyUI-FL-KandinskySR"
+    },
+    "comfyui-splatkit": {
+      "remote": "https://github.com/mickmumpitz/ComfyUI-SplatKit.git",
+      "local": "ComfyUI-SplatKit"
+    },
+    "comfyui-mickmumpitz-nodes": {
+      "remote": "https://github.com/mickmumpitz/ComfyUI-Mickmumpitz-Nodes.git",
+      "local": "ComfyUI-Mickmumpitz-Nodes"
     }
   },
   "sets": {
@@ -678,7 +686,9 @@
       "comfyui-raykostudio",
       "comfyui-eclipse-nova",
       "comfyui-ttp-toolset",
-      "comfyui-krea2-ostris-edit"
+      "comfyui-krea2-ostris-edit",
+      "comfyui-splatkit",
+      "comfyui-mickmumpitz-nodes"
     ],
     "imagedit": [
       "comfyui-inpaint-cropandstitch",
