@@ -854,6 +854,14 @@
       {
         "url": "https://huggingface.co/mickmumpitz/Krea2-360-ERP-LoRAs/resolve/main/krea2_t2i_360_erp_lora_v1.safetensors",
         "path": "{LORAS_DIR}/Krea-2/krea2_t2i_360_erp_lora_v1.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Alissonerdx/CharacterSheet/resolve/main/QuadView_krea2_v1.safetensors",
+        "path": "{LORAS_DIR}/Krea-2/QuadView_krea2_v1.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Alissonerdx/CharacterSheet/resolve/main/DynamicCharacterSheet_krea2_v1.safetensors",
+        "path": "{LORAS_DIR}/Krea-2/DynamicCharacterSheet_krea2_v1.safetensors"
       }
     ],
     "sdxl_base": [
