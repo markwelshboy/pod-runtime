@@ -906,11 +906,11 @@
         "path": "{LORAS_DIR}/Krea-2/krea2_oedit_360_erp_outpaint_lora_v1.safetensors"
       },
       {
-        "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/moge_2_vitl_normal_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_2_vitl_normal_fp16.safetensors",
         "path": "{GEOMETRY_ESTIMATION_DIR}/moge_2_vitl_normal_fp16.safetensors"
       },
       {
-        "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/moge_3_vitl_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/geometry_estimation/moge_3_vitl_fp16.safetensors",
         "path": "{GEOMETRY_ESTIMATION_DIR}/moge_3_vitl_fp16.safetensors"
       },
       {
