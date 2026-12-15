@@ -686,7 +686,6 @@
       "comfyui-krea2-ostris-edit"
     ],
     "default-extras": [
-      "comfyui-vrgamedevgirl",
       "comfyui-pixaroma",
       "comfyui-yolo",
       "comfyui-clean-freak",
@@ -769,11 +768,11 @@
     ],
     "krea2-lonecat": [
       "comfyui-ultimatesdupscale",
-      "comfyui-depthanythingv2",
       "derfuu-comfyui-moddednodes",
       "comfyui-levelpixel",
       "demonalone-nodes-comfyui",
       "comfyui-qwenvl-mod",
+      "comfyui-vrgamedevgirl",
       "comfyui-eulerdiscretescheduler"
     ],
     "minimax": [
