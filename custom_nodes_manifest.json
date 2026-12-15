@@ -621,6 +621,10 @@
     "comfyui-latlong": {
       "remote": "https://github.com/cedarconnor/comfyui-LatLong.git",
       "local": "ComfyUI-LatLong"
+    },
+    "comfyui-splatkit-world": {
+      "remote": "https://github.com/mickmumpitz/ComfyUI-SplatKit-World.git",
+      "local": "ComfyUI-SplatKit-World"
     }
   },
   "sets": {
@@ -787,6 +791,14 @@
       "comfyui-h3-multishot",
       "comfyui-minimax-h3-latent-continuation",
       "comfyui-plaguekind-nodes"
+    ],
+    "splatkit-world": [
+      "comfyui-splatkit",
+      "comfyui-mickmumpitz-nodes",
+      "comfyui-krea2-ostris-edit",
+      "comfyui-essentials",
+      "comfyui-ultimatesdupscale",
+      "comfyui-splatkit-world"
     ]
   }
 }
