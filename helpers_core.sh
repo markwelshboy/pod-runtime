@@ -252,7 +252,9 @@ ensure_comfy_dirs() {
     "${BIREFNET_DIR:?}" \
     "${SDMATTE_DIR:?}" \
     "${SAMS_DIR:?}" \
-    "${SAM3_DIR:?}"
+    "${SAM3_DIR:?}" \
+    "${GEOMETRY_ESTIMATION_DIR:?}" \
+    "${MOGE_DIR:?}"
 
   #-- Ultralytics sub-directories
   mkdir -p \

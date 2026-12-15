@@ -864,6 +864,20 @@
         "path": "{LORAS_DIR}/Krea-2/DynamicCharacterSheet_krea2_v1.safetensors"
       }
     ],
+    "panorama_splat_base": [
+      {
+        "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/moge_2_vitl_normal_fp16.safetensors",
+        "path": "{GEOMETRY_ESTIMATION_DIR}/moge_2_vitl_normal_fp16.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/moge_3_vitl_fp16.safetensors",
+        "path": "{GEOMETRY_ESTIMATION_DIR}/moge_3_vitl_fp16.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Ruicheng/moge-vitl/resolve/main/model.pt",
+        "path": "{MOGE_DIR}/model.pt"
+      }
+    ],
     "sdxl_base": [
       {
         "id": "sdxl_base-models-checkpoints-SDXL",
