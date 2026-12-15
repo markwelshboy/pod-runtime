@@ -23,7 +23,9 @@
     "RMBG_DIR": "{MODELS_DIR}/RMBG",
     "BIREFNET_DIR": "{MODELS_DIR}/RMBG/BiRefNet",
     "SDMATTE_DIR": "{MODELS_DIR}/RMBG/SDMatte",
-    "ULTRALYTICS_DIR": "{MODELS_DIR}/ultralytics"
+    "ULTRALYTICS_DIR": "{MODELS_DIR}/ultralytics",
+    "GEOMETRY_ESTIMATION_DIR": "{MODELS_DIR}/geometry_estimation",
+    "MOGE_DIR": "{MODELS_DIR}/MoGe"
   },
   "sections": {
     "rmbg_base": [
@@ -864,20 +866,54 @@
         "path": "{LORAS_DIR}/Krea-2/DynamicCharacterSheet_krea2_v1.safetensors"
       }
     ],
-    "panorama_splat_base": [
+    "splatkit_world_base": [
       {
-        "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/moge_2_vitl_normal_fp16.safetensors",
-        "path": "{GEOMETRY_ESTIMATION_DIR}/moge_2_vitl_normal_fp16.safetensors"
+        "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Wan2_1-I2V-14B-720P_fp8_e4m3fn.safetensors",
+        "path": "{DIFFUSION_MODELS_DIR}/Wan2_1-I2V-14B-720P_fp8_e4m3fn.safetensors"
       },
       {
-        "url": "https://huggingface.co/Comfy-Org/MoGe/resolve/main/moge_3_vitl_fp16.safetensors",
-        "path": "{GEOMETRY_ESTIMATION_DIR}/moge_3_vitl_fp16.safetensors"
+        "url": "https://huggingface.co/mickmumpitz/Wan2.1-Pano360-LoRA/resolve/main/pano_video_gen_720p_comfy.safetensors",
+        "path": "{LORAS_DIR}/pano_video_gen_720p_comfy.safetensors"
       },
       {
-        "url": "https://huggingface.co/Ruicheng/moge-vitl/resolve/main/model.pt",
-        "path": "{MOGE_DIR}/model.pt"
+        "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Lightx2v/lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors",
+        "path": "{LORAS_DIR}/lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "path": "{TEXT_ENCODERS_DIR}/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/clip_vision/clip_vision_h.safetensors",
+        "path": "{CLIP_VISION_DIR}/clip_vision_h.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors",
+        "path": "{VAE_DIR}/wan_2.1_vae.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/ai-forever/Real-ESRGAN/resolve/main/RealESRGAN_x2.pth",
+        "path": "{UPSCALE_DIR}/RealESRGAN_x2.pth"
       }
     ],
+    "splatkit_panorama_base": [
+      {
+        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+        "path": "{DIFFUSION_MODELS_DIR}/Krea-2/krea2_turbo_fp8_scaled.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+        "path": "{TEXT_ENCODERS_DIR}/qwen3vl_4b_fp8_scaled.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/mickmumpitz/Krea2-360-ERP-LoRAs/resolve/main/krea2_t2i_360_erp_lora_v1.safetensors",
+        "path": "{LORAS_DIR}/Krea-2/krea2_t2i_360_erp_lora_v1.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/mickmumpitz/Krea2-360-ERP-LoRAs/resolve/main/krea2_oedit_360_erp_outpaint_lora_v1.safetensors",
+        "path": "{LORAS_DIR}/Krea-2/krea2_oedit_360_erp_outpaint_lora_v1.safetensors"
+      }
+    ],  
     "sdxl_base": [
       {
         "id": "sdxl_base-models-checkpoints-SDXL",
