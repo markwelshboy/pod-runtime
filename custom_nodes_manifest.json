@@ -617,6 +617,10 @@
     "comfyui-mickmumpitz-nodes": {
       "remote": "https://github.com/mickmumpitz/ComfyUI-Mickmumpitz-Nodes.git",
       "local": "ComfyUI-Mickmumpitz-Nodes"
+    },
+    "comfyui-latlong": {
+      "remote": "https://github.com/cedarconnor/comfyui-LatLong.git",
+      "local": "ComfyUI-LatLong"
     }
   },
   "sets": {
@@ -666,29 +670,30 @@
       "comfyui-prompt-library",
       "comfyui-segs-detailer-hook",
       "comfyui-image-utils",
-      "comfyui-smart-guides"
-    ],
-    "default-extras": [
-      "comfyui-vrgamedevgirl",
-      "comfyui-pixaroma",
+      "comfyui-smart-guides",
       "comfyui-tiled-diffusion",
       "comfyui-inspire-pack",
-      "comfyui-yolo",
       "comfyui-basic-data-handling",
       "comfyui-huggingface_dataset",
       "comfyui-getsetracks",
       "comfyui-telegramsender",
       "comfyui-mobile-frontend",
       "comfyui-sequential-image-loader",
+      "comfyui-krea2-ostris-edit"
+    ],
+    "default-extras": [
+      "comfyui-vrgamedevgirl",
+      "comfyui-pixaroma",
+      "comfyui-yolo",
       "comfyui-clean-freak",
       "comfyui-pixlstash",
       "comfyui-inpaint-canvas",
       "comfyui-raykostudio",
       "comfyui-eclipse-nova",
       "comfyui-ttp-toolset",
-      "comfyui-krea2-ostris-edit",
       "comfyui-splatkit",
-      "comfyui-mickmumpitz-nodes"
+      "comfyui-mickmumpitz-nodes",
+      "comfyui-latlong"
     ],
     "imagedit": [
       "comfyui-inpaint-cropandstitch",
