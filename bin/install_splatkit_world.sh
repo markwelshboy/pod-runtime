@@ -21,7 +21,7 @@ logs="${COMFY_LOGS:-/workspace/logs}"
 mkdir -p "$root" "$logs"
 
 # Install only missing userspace packages. Never install a kernel/host NVIDIA driver.
-packages=(libvulkan1 vulkan-tools unzip libgl1 libglfw3 libx11-6 libxrandr2 libxi6 libxcursor1 libxinerama1 libgomp1)
+packages=(libvulkan1 vulkan-tools unzip libgl1 libopengl0 libglfw3 libx11-6 libxrandr2 libxi6 libxcursor1 libxinerama1 libgomp1)
 missing=()
 for pkg in "${packages[@]}"; do
   if [[ "$(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null || true)" != "install ok installed" ]]; then
@@ -71,8 +71,23 @@ if [[ -z "$exe" || ! -x "$exe" ]]; then
   exe="$(find "$prefix" -type f -name spirula -print -quit)"
 fi
 [[ -x "$exe" ]] || die "Spirula executable missing."
-if ! timeout 30 "$exe" --help >"$logs/splatkit-spirula.log" 2>&1; then
-  die "Spirula CLI smoke test failed; inspect $logs/splatkit-spirula.log."
+# Diagnose dynamic linker failures before attempting the native CLI.
+ldd_log="$logs/splatkit-spirula-ldd.log"
+if ldd "$exe" >"$ldd_log" 2>&1; then
+  if grep -E "=>[[:space:]]*not found" "$ldd_log" >&2; then
+    die "Spirula has unresolved shared libraries; inspect $ldd_log."
+  fi
+else
+  rc=$?
+  cat "$ldd_log" >&2
+  die "Spirula dependency inspection failed (exit $rc); inspect $ldd_log."
+fi
+if timeout 30 "$exe" --help >"$logs/splatkit-spirula.log" 2>&1; then
+  log "Spirula CLI smoke test passed."
+else
+  rc=$?
+  cat "$logs/splatkit-spirula.log" >&2
+  die "Spirula CLI smoke test failed (exit $rc); inspect $logs/splatkit-spirula.log."
 fi
 
 # Upstream trainer discovers bin/**/spirula on demand, even after ComfyUI starts.
