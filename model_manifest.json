@@ -898,14 +898,6 @@
     ],
     "splatkit_panorama_base": [
       {
-        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
-        "path": "{DIFFUSION_MODELS_DIR}/Krea-2/krea2_turbo_fp8_scaled.safetensors"
-      },
-      {
-        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
-        "path": "{TEXT_ENCODERS_DIR}/qwen3vl_4b_fp8_scaled.safetensors"
-      },
-      {
         "url": "https://huggingface.co/mickmumpitz/Krea2-360-ERP-LoRAs/resolve/main/krea2_t2i_360_erp_lora_v1.safetensors",
         "path": "{LORAS_DIR}/Krea-2/krea2_t2i_360_erp_lora_v1.safetensors"
       },
