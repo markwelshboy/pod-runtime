@@ -242,6 +242,21 @@ section 4 "Install Custom Nodes"
 # Keep this phase free of bulk model downloads. Custom-node pip installs are
 # latency/I/O sensitive, while the HF/Xet model phase is throughput-oriented.
 
+# SplatKit World must be imported at launch. Add its optional set here, not
+# in section 12 (which runs after ComfyUI starts). Preserve snapshot restores
+# and explicitly selected external manifests.
+if [[ "${ENABLE_SPLATKIT_WORLD:-false}" == "true" && "$snapshot_restore_applied" == 0 ]]; then
+  if [[ -z "${CUSTOM_NODES_MANIFEST_URL_OVERRIDE:-}" ]]; then
+    case ",${CUSTOM_NODE_SETS:-}," in
+      *,splatkit-world,*) ;;
+      *) export CUSTOM_NODE_SETS="${CUSTOM_NODE_SETS:+${CUSTOM_NODE_SETS},}splatkit-world" ;;
+    esac
+    echo "[splatkit] Custom node sets: ${CUSTOM_NODE_SETS}"
+  else
+    echo "[splatkit] Custom manifest override active; ensure it includes SplatKit World and dependencies."
+  fi
+fi
+
 if [[ "${INSTALL_CUSTOM_NODES:-true}" == "true" ]]; then
   echo "Installing custom nodes. Trying ${CUSTOM_NODES_MANIFEST_URL}..."
   if install_custom_nodes; then
@@ -571,7 +586,35 @@ if [[ "${ENABLE_VLM:-false}" == "true" ]]; then
 fi
 
 #------------------------------------------------------------------------
-section 12 "Disk Watcher"
+section 12 "SplatKit World: install Spirula Studio and verify Vulkan"
+#------------------------------------------------------------------------
+
+if [[ "${ENABLE_SPLATKIT_WORLD:-false}" == "true" ]]; then
+  echo " == Provisioning SplatKit World native runtime =="
+  SPLATKIT_INSTALLER="${SCRIPT_DIR}/install_splatkit_world.sh"
+  if [[ ! -f "$SPLATKIT_INSTALLER" ]]; then
+    SPLATKIT_INSTALLER="${SCRIPT_DIR}/bin/install_splatkit_world.sh"
+  fi
+  if [[ ! -f "$SPLATKIT_INSTALLER" ]]; then
+    SPLATKIT_INSTALLER="${POD_RUNTIME_DIR:-$SCRIPT_DIR}/bin/install_splatkit_world.sh"
+  fi
+  if [[ -f "$SPLATKIT_INSTALLER" ]]; then
+    if bash "$SPLATKIT_INSTALLER" 2>&1 | tee -a "${COMFY_LOGS}/splatkit-install.log"; then
+      echo "[splatkit] Native trainer and NVIDIA Vulkan probe ready."
+      tg "SplatKit World: Spirula and Vulkan ready" || true
+    else
+      _sync_warn "[splatkit] Provisioning failed; check ${COMFY_LOGS}/splatkit-install.log and splatkit-vulkan.log."
+      tg "WARNING: SplatKit World provisioning failed" || true
+    fi
+  else
+    _sync_warn "[splatkit] Missing install_splatkit_world.sh; skipped ENABLE_SPLATKIT_WORLD."
+  fi
+else
+  echo "ENABLE_SPLATKIT_WORLD=false → skipping native trainer provisioning."
+fi
+
+#------------------------------------------------------------------------
+section 13 "Disk Watcher"
 #------------------------------------------------------------------------
 
 disk_watch_start --path / --log /workspace/logs/disk_watch.log || true
