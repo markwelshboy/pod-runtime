@@ -898,6 +898,14 @@
     ],
     "splatkit_panorama_base": [
       {
+        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_turbo_fp8_scaled.safetensors",
+        "path": "{DIFFUSION_MODELS_DIR}/krea2_turbo_fp8_scaled.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+        "path": "{TEXT_ENCODERS_DIR}/qwen3vl_4b_fp8_scaled.safetensors"
+      },
+      {
         "url": "https://huggingface.co/mickmumpitz/Krea2-360-ERP-LoRAs/resolve/main/krea2_t2i_360_erp_lora_v1.safetensors",
         "path": "{LORAS_DIR}/Krea-2/krea2_t2i_360_erp_lora_v1.safetensors"
       },
@@ -916,6 +924,22 @@
       {
         "url": "https://huggingface.co/Ruicheng/moge-vitl/resolve/main/model.pt",
         "path": "{MOGE_DIR}/model.pt"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit/resolve/main/split_files/diffusion_models/qwen_image_edit_2511_bf16.safetensors",
+        "path": "{DIFFUSION_MODELS_DIR}/QIE-2511/Qwen-Image-Edit-2511-bf16.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "path": "{TEXT_ENCODERS_DIR}/QIE-2511/qwen_2.5_vl_7b_fp8_scaled.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA/resolve/main/qwen_image_edit_2511_multiple_angles_lora.safetensors",
+        "path": "{LORAS_DIR}/QIE-2511/Qwen-Image-Edit-2511-Multiple-Angles-LoRA.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning/resolve/main/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "path": "{LORAS_DIR}/QIE-2511/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
       }
     ],  
     "sdxl_base": [

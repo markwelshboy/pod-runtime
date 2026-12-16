@@ -625,6 +625,14 @@
     "comfyui-splatkit-world": {
       "remote": "https://github.com/mickmumpitz/ComfyUI-SplatKit-World.git",
       "local": "ComfyUI-SplatKit-World"
+    },
+    "comfyui-6dof-camera": {
+      "remote": "https://github.com/jfirma1/ComfyUI-6DOF-Camera.git",
+      "local": "ComfyUI-6DOF-Camera"
+    },
+    "comfyui-camera-path": {
+      "remote": "https://github.com/phazei/ComfyUI-Camera-Path.git",
+      "local": "ComfyUI-Camera-Path"
     }
   },
   "sets": {
@@ -694,7 +702,9 @@
       "comfyui-raykostudio",
       "comfyui-eclipse-nova",
       "comfyui-ttp-toolset",
-      "comfyui-latlong"
+      "comfyui-latlong",
+      "comfyui-6dof-camera",
+      "comfyui-camera-path"
     ],
     "imagedit": [
       "comfyui-inpaint-cropandstitch",
