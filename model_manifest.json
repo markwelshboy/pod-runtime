@@ -784,6 +784,18 @@
       {
         "url": "https://huggingface.co/Comfy-Org/Qwen-Image-InstantX-ControlNets/resolve/da9adb06bf28ac0d0c914a1a21393a9df238cc60/split_files/controlnet/Qwen-Image-InstantX-ControlNet-Union.safetensors",
         "path": "{CONTROLNET_DIR}/Qwen-Image-InstantX-ControlNet-Union.safetensors"
+      },
+      {
+        "id": "qwen-models-loras-qwen-qi",
+        "mode": "tree",
+        "repo_id": "markwelshboyx/diffusionetc",
+        "repo_type": "model",
+        "revision": "main",
+        "include": [
+          "models/loras/qwen/qi/*.safetensors"
+        ],
+        "strip_prefix": "models/loras/qwen/qi",
+        "path": "{LORAS_DIR}/qwen-image"
       }
     ],
     "krea2_loras": [
