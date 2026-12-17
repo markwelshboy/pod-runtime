@@ -300,7 +300,7 @@
     },
     "custom-nodes-krea2-bbox-pose-gesture-v1": {
       "remote": "https://github.com/ukr8b3g-cmyk/custom_nodes-krea2_bbox_pose_gesture_v1.git",
-      "local": "custom_nodes-krea2_bbox_pose_gesture_v1"
+      "local": "Krea2-BBOX-Pose-Gesture-v1"
     },
     "comfyui-florence2": {
       "remote": "https://github.com/kijai/ComfyUI-Florence2",
