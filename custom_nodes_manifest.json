@@ -85,8 +85,22 @@
     },
     "comfyui-essentials": {
       "remote": "https://github.com/cubiq/ComfyUI_essentials.git",
-      "local": "ComfyUI_essentials"
-    },
+      "local": "ComfyUI_essentials",
+      "pip": {
+        "options": [
+          "--upgrade-strategy",
+          "only-if-needed"
+        ],
+        "constraint_mode": "inherit",
+        "requirements": {
+          "remove": [
+            "rembg",
+            "pixeloe",
+            "transparent-background"
+          ]
+        }
+      }
+    },    
     "cg-image-picker": {
       "remote": "https://github.com/chrisgoringe/cg-image-picker.git",
       "local": "cg-image-picker"
