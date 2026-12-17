@@ -764,6 +764,28 @@
         "path": "{DIFFUSION_MODELS_DIR}/kroma-v0.3-base.safetensors"
       }
     ],
+    "qwen_instantx_base": [
+      {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/main/split_files/diffusion_models/qwen_image_fp8_e4m3fn.safetensors",
+        "path": "{DIFFUSION_MODELS_DIR}/qwen_image_fp8_e4m3fn.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b.safetensors",
+        "path": "{TEXT_ENCODERS_DIR}/qwen_2.5_vl_7b.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "path": "{TEXT_ENCODERS_DIR}/qwen_2.5_vl_7b_fp8_scaled.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/vae/qwen_image_vae.safetensors",
+        "path": "{VAE_DIR}/qwen_image_vae.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-InstantX-ControlNets/resolve/da9adb06bf28ac0d0c914a1a21393a9df238cc60/split_files/controlnet/Qwen-Image-InstantX-ControlNet-Union.safetensors",
+        "path": "{CONTROLNET_DIR}/Qwen-Image-InstantX-ControlNet-Union.safetensors"
+      }
+    ],
     "krea2_loras": [
       {
         "id": "krea2-models-loras-krea2",
