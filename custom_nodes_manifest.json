@@ -738,7 +738,6 @@
     ],
     "krea2": [
       "comfyui-qwen3-vl-instruct",
-      "comfyui-krea2t-enhancer",
       "comfyui-krea2textencoder",
       "comfyui-krea2-style-refrence",
       "comfyui-krea2-styletransfer",
