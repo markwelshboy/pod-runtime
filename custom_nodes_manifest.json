@@ -255,10 +255,6 @@
       "remote": "https://github.com/IuvenisSapiens/ComfyUI_Qwen3-VL-Instruct",
       "local": "ComfyUI_Qwen3-VL-Instruct"
     },
-    "comfyui-krea2t-enhancer": {
-      "remote": "https://github.com/capitan01R/ComfyUI-Krea2T-Enhancer",
-      "local": "ComfyUI-Krea2T-Enhancer"
-    },
     "comfyui-krea2textencoder": {
       "remote": "https://github.com/ethanfel/ComfyUI-Krea2TextEncoder",
       "local": "ComfyUI-Krea2TextEncoder"
@@ -300,7 +296,7 @@
     },
     "krea2-bbox-prompter": {
       "remote": "https://github.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter.git",
-      "local": "Krea2-BBOX-Prompter"
+      "local": "Krea2-BBOX-Prompter-Suite"
     },
     "custom-nodes-krea2-bbox-pose-gesture-v1": {
       "remote": "https://github.com/ukr8b3g-cmyk/custom_nodes-krea2_bbox_pose_gesture_v1.git",
@@ -633,6 +629,14 @@
     "comfyui-camera-path": {
       "remote": "https://github.com/phazei/ComfyUI-Camera-Path.git",
       "local": "ComfyUI-Camera-Path"
+    },
+    "comfyui-krea2-regional": {
+      "remote": "https://github.com/januspluto/ComfyUI-Krea2-Regional.git",
+      "local": "ComfyUI-Krea2-Regional"
+    },
+    "comfyui-regiocraft": {
+      "remote": "https://github.com/zeus-onl/RegioCraft.git",
+      "local": "ComfyUI-RegioCraft"
     }
   },
   "sets": {
@@ -704,7 +708,9 @@
       "comfyui-ttp-toolset",
       "comfyui-latlong",
       "comfyui-6dof-camera",
-      "comfyui-camera-path"
+      "comfyui-camera-path",
+      "comfyui-krea2-regional",
+      "comfyui-regiocraft"
     ],
     "imagedit": [
       "comfyui-inpaint-cropandstitch",
