@@ -770,6 +770,14 @@
         "path": "{DIFFUSION_MODELS_DIR}/qwen_image_fp8_e4m3fn.safetensors"
       },
       {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_bf16.safetensors",
+        "path": "{DIFFUSION_MODELS_DIR}/qwen_image_2.1_bf16.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+        "path": "{DIFFUSION_MODELS_DIR}/qwen_image_2.1_int8_convrot.safetensors"
+      },
+      {
         "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/main/split_files/text_encoders/qwen_2.5_vl_7b.safetensors",
         "path": "{TEXT_ENCODERS_DIR}/qwen_2.5_vl_7b.safetensors"
       },
@@ -778,12 +786,24 @@
         "path": "{TEXT_ENCODERS_DIR}/qwen_2.5_vl_7b_fp8_scaled.safetensors"
       },
       {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/text_encoders/qwen3vl_8b_w4a8.safetensors",
+        "path": "{TEXT_ENCODERS_DIR}/qwen3vl_8b_w4a8.safetensors"
+      },
+      {
         "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/vae/qwen_image_vae.safetensors",
         "path": "{VAE_DIR}/qwen_image_vae.safetensors"
       },
       {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/vae/qwen_image_2.1_vae_bf16.safetensors",
+        "path": "{VAE_DIR}/qwen_image_2.1_vae_bf16.safetensors"
+      },
+      {
         "url": "https://huggingface.co/Comfy-Org/Qwen-Image-InstantX-ControlNets/resolve/da9adb06bf28ac0d0c914a1a21393a9df238cc60/split_files/controlnet/Qwen-Image-InstantX-ControlNet-Union.safetensors",
         "path": "{CONTROLNET_DIR}/Qwen-Image-InstantX-ControlNet-Union.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/alibaba-pai/Qwen-Image-2.1-Fun-Controlnet-Union/resolve/main/Qwen-Image-2.1-Fun-Controlnet-Union.safetensors",
+        "path": "{CONTROLNET_DIR}/Qwen-Image-2.1-Fun-Controlnet-Union.safetensors"
       },
       {
         "id": "qwen-models-loras-qwen-qi",
