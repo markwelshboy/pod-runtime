@@ -790,6 +790,10 @@
         "path": "{TEXT_ENCODERS_DIR}/qwen3vl_8b_w4a8.safetensors"
       },
       {
+        "url": "https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_8b_bf16.safetensors",
+        "path": "{TEXT_ENCODERS_DIR}/qwen3vl_8b_bf16.safetensors"
+      },
+      {
         "url": "https://huggingface.co/circlestone-labs/Anima/resolve/main/split_files/vae/qwen_image_vae.safetensors",
         "path": "{VAE_DIR}/qwen_image_vae.safetensors"
       },
