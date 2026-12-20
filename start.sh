@@ -614,7 +614,45 @@ else
 fi
 
 #------------------------------------------------------------------------
-section 13 "Disk Watcher"
+section 13 "Blender: install headless renderer and verify Cycles/OptiX"
+#------------------------------------------------------------------------
+
+if [[ "${ENABLE_BLENDER:-false}" == "true" ]]; then
+  echo " == Provisioning Blender native runtime =="
+  BLENDER_INSTALLER="${SCRIPT_DIR}/install_blender.sh"
+  if [[ ! -f "$BLENDER_INSTALLER" ]]; then
+    BLENDER_INSTALLER="${SCRIPT_DIR}/bin/install_blender.sh"
+  fi
+  if [[ ! -f "$BLENDER_INSTALLER" ]]; then
+    BLENDER_INSTALLER="${POD_RUNTIME_DIR:-$SCRIPT_DIR}/bin/install_blender.sh"
+  fi
+  if [[ -f "$BLENDER_INSTALLER" ]]; then
+    if (
+      # Also pass settings sourced from .env if they were not exported.
+      export COMFY_LOGS BLENDER_VERSION BLENDER_ROOT BLENDER_SHA256
+      export BLENDER_INSTALL_DEPS BLENDER_BIN_LINK BLENDER_VERIFY_OPTIX BLENDER_OPTIX_TIMEOUT
+      bash "$BLENDER_INSTALLER"
+    ) 2>&1 | tee -a "${COMFY_LOGS}/blender-install.log"; then
+      if [[ "${BLENDER_VERIFY_OPTIX:-true}" == "true" ]]; then
+        echo "[blender] Headless Cycles/OptiX renderer ready."
+        tg "Blender: Cycles OptiX GPU ready" || true
+      else
+        echo "[blender] Blender installed; OptiX verification skipped."
+        tg "Blender installed (OptiX not verified)" || true
+      fi
+    else
+      _sync_warn "[blender] Provisioning failed; check ${COMFY_LOGS}/blender-install.log and blender-optix.log."
+      tg "WARNING: Blender provisioning failed" || true
+    fi
+  else
+    _sync_warn "[blender] Missing install_blender.sh; skipped ENABLE_BLENDER."
+  fi
+else
+  echo "ENABLE_BLENDER=false → skipping Blender provisioning."
+fi
+
+#------------------------------------------------------------------------
+section 14 "Disk Watcher"
 #------------------------------------------------------------------------
 
 disk_watch_start --path / --log /workspace/logs/disk_watch.log || true
