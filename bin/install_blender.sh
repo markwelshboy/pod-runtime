@@ -55,10 +55,21 @@ if [[ "${BLENDER_INSTALL_DEPS:-true}" == true ]]; then
 fi
 
 check_version() {
-  local executable="$1" reported
+  local executable="$1" reported first_line rc
   [[ -x "$executable" ]] || return 1
-  reported="$(timeout 30 "$executable" --version)" || return 1
-  [[ "${reported%%$'\n'*}" == "Blender $version" ]]
+  if reported="$(timeout --kill-after=5s 30s "$executable" --version)"; then
+    first_line="${reported%%$'\n'*}"
+    # Official LTS builds append " LTS" to the numeric version.
+    if [[ "$first_line" == "Blender $version" || "$first_line" == "Blender $version LTS" ]]; then
+      return 0
+    fi
+    log "Version check for $executable: expected Blender $version (optional LTS), got ${first_line:-<empty output>}." >&2
+  else
+    rc=$?
+    log "Version check failed for $executable (exit $rc)." >&2
+    [[ -z "$reported" ]] || printf '%s\n' "$reported" >&2
+  fi
+  return 1
 }
 
 if check_version "$root/blender"; then
