@@ -651,6 +651,10 @@
     "comfyui-regiocraft": {
       "remote": "https://github.com/zeus-onl/RegioCraft.git",
       "local": "ComfyUI-RegioCraft"
+    },
+    "comfyui-studio-light": {
+      "remote": "https://github.com/maciejtajber/ComfyUI-StudioLight.git",
+      "local": "ComfyUI-StudioLight"
     }
   },
   "sets": {
@@ -724,7 +728,8 @@
       "comfyui-6dof-camera",
       "comfyui-camera-path",
       "comfyui-krea2-regional",
-      "comfyui-regiocraft"
+      "comfyui-regiocraft",
+      "comfyui-studio-light"
     ],
     "imagedit": [
       "comfyui-inpaint-cropandstitch",
