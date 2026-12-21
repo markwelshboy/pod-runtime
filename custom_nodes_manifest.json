@@ -655,6 +655,10 @@
     "comfyui-studio-light": {
       "remote": "https://github.com/maciejtajber/ComfyUI-StudioLight.git",
       "local": "ComfyUI-StudioLight"
+    },
+    "comfyui-nk2e": {
+      "remote": "https://github.com/Nynxz/ComfyUI-NK2E.git",
+      "local": "ComfyUI-NK2E"
     }
   },
   "sets": {
@@ -729,7 +733,8 @@
       "comfyui-camera-path",
       "comfyui-krea2-regional",
       "comfyui-regiocraft",
-      "comfyui-studio-light"
+      "comfyui-studio-light",
+      "comfyui-nk2e"
     ],
     "imagedit": [
       "comfyui-inpaint-cropandstitch",
