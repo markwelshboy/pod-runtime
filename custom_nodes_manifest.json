@@ -682,11 +682,9 @@
       "comfyui-logic",
       "comfyui-essentials",
       "cg-image-picker",
-      "comfyui-layerstyle",
       "cg-use-everywhere",
       "res4lyf",
       "comfyui-frame-interpolation",
-      "comfyui-layerstyle-advance",
       "masquerade-nodes-comfyui",
       "comfyliterals",
       "comfyui-fsampler",
@@ -739,6 +737,11 @@
       "comfyui-studio-light",
       "comfyui-nk2e"
     ],
+    "other": [
+      "comfyui-mira",
+      "comfyui-layerstyle",
+      "comfyui-layerstyle-advance"
+    ],
     "krea2": [
       "krea-2-two-stage-sampler",
       "krea2-bbox-prompter",
@@ -758,7 +761,6 @@
       "comfyui-lc-av-nodes",
       "comfyui-lc-maskmaker-nodes",
       "comfyui-image-saver",
-      "comfyui-mira",
       "comfyui-inspyrenet-rembg",
       "comfyui-detail-daemon",
       "comfyui-logicutils",
