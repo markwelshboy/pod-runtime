@@ -740,6 +740,7 @@
     "other": [
       "comfyui-mira",
       "comfyui-layerstyle",
+      "comfyui-lc-vision-nodes",
       "comfyui-layerstyle-advance"
     ],
     "krea2": [
@@ -757,7 +758,6 @@
       "comfyui-krea2-regional",
       "comfyui-starnodes",
       "comfyui-lc123-nodes",
-      "comfyui-lc-vision-nodes",
       "comfyui-lc-av-nodes",
       "comfyui-lc-maskmaker-nodes",
       "comfyui-image-saver",
