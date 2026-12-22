@@ -807,7 +807,11 @@
       },
       {
         "url": "https://huggingface.co/alibaba-pai/Qwen-Image-2.1-Fun-Controlnet-Union/resolve/main/Qwen-Image-2.1-Fun-Controlnet-Union.safetensors",
-        "path": "{CONTROLNET_DIR}/Qwen-Image-2.1-Fun-Controlnet-Union.safetensors"
+        "path": "{CONTROLNET_DIR}/qwen_image_2.1_fun_controlnet_union_bf16.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/alibaba-pai/Qwen-Image-2.1-Fun-Controlnet-Union/resolve/main/Qwen-Image-2.1-Fun-Controlnet-Union.safetensors",
+        "path": "{DIFFUSION_MODELS_DIR}/../model_patches/qwen_image_2.1_fun_controlnet_union_bf16.safetensors"
       },
       {
         "id": "qwen-models-loras-qwen-qi",
