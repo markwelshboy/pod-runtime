@@ -312,7 +312,7 @@
       "remote": "https://github.com/ukr8b3g-cmyk/Krea2-BBOX-Prompter.git",
       "local": "Krea2-BBOX-Prompter-Suite"
     },
-    "custom-nodes-krea2-bbox-pose-gesture-v1": {
+    "krea2-bbox-pose-gesture-v1": {
       "remote": "https://github.com/ukr8b3g-cmyk/custom_nodes-krea2_bbox_pose_gesture_v1.git",
       "local": "Krea2-BBOX-Pose-Gesture-v1"
     },
@@ -717,9 +717,7 @@
       "comfyui-telegramsender",
       "comfyui-mobile-frontend",
       "comfyui-sequential-image-loader",
-      "comfyui-krea2-ostris-edit"
-    ],
-    "default-extras": [
+      "comfyui-krea2-ostris-edit",
       "comfyui-pixaroma",
       "comfyui-yolo",
       "comfyui-clean-freak",
@@ -727,67 +725,40 @@
       "comfyui-inpaint-canvas",
       "comfyui-raykostudio",
       "comfyui-eclipse-nova",
-      "comfyui-ttp-toolset",
+      "comfyui-ttp-toolset"
+    ],
+    "development": [
       "comfyui-latlong",
       "comfyui-6dof-camera",
       "comfyui-camera-path",
-      "comfyui-krea2-regional",
       "comfyui-regiocraft",
       "comfyui-studio-light",
       "comfyui-nk2e"
     ],
-    "imagedit": [
-      "comfyui-inpaint-cropandstitch",
-      "comfyui-enricos-nodes",
-      "comfyui-rmbg",
-      "comfyui-inspyrenet-rembg",
-      "comfyui-detail-daemon",
-      "comfyui-segment-anything-2",
-      "comfyui-controlnet-aux"
-    ],
-    "pixel_upscale": [
-      "comfyui-ultimatesdupscale",
-      "comfyui-seedvr2-videoupscaler",
-      "comfyui-seedvr2-tilingupscaler"
-    ],
-    "wanvideo": [
-      "comfyui-wanvideowrapper",
-      "comfyui-wananimatepreprocess",
-      "comfyui-wanmoescheduler",
-      "vantagelongwanvideo",
-      "comfyui-wanvideowrapper",
-      "comfyui-wan22fmlf",
-      "comfyui-wan-vace-prep",
-      "comfyui-wan-vace-video-joiner"
-    ],
     "krea2": [
+      "krea-2-two-stage-sampler",
+      "krea2-bbox-prompter",
+      "krea2-multi-character-lora-node-w-bounding-box",
+      "krea2-multi-character-lora-node-with-bounding-box-scene-and-outfit-edit",
       "comfyui-qwen3-vl-instruct",
       "comfyui-krea2textencoder",
       "comfyui-krea2-style-refrence",
       "comfyui-krea2-styletransfer",
       "comfyui-krea-moodboards",
-      "krea-2-two-stage-sampler",
       "comfyui-krea2edit",
       "comfyui-krea2-controlnet",
-      "rebalance-pack",
-      "crt-nodes",
-      "krea2-bbox-prompter",
-      "custom-nodes-krea2-bbox-pose-gesture-v1",
-      "krea2-multi-character-lora-node-w-bounding-box",
+      "comfyui-krea2-regional",
       "comfyui-starnodes",
-      "krea2-multi-character-lora-node-with-bounding-box-scene-and-outfit-edit",
       "comfyui-lc123-nodes",
       "comfyui-lc-vision-nodes",
       "comfyui-lc-av-nodes",
       "comfyui-lc-maskmaker-nodes",
       "comfyui-image-saver",
       "comfyui-mira",
-      "comfyui-rmbg",
       "comfyui-inspyrenet-rembg",
       "comfyui-detail-daemon",
       "comfyui-logicutils",
       "comfyui-vslinx-nodes",
-      "sam3-smartinpainter",
       "comfyui-post-processing-nodes",
       "comfyui-fill-nodes",
       "comfyui-efficiency-nodes",
@@ -797,13 +768,17 @@
       "comfyui-body-decal",
       "comfyui-krea2-bbox-prompter",
       "comfyui-krea2-conditioning",
-      "demonalone-nodes-comfyui",
       "comfyui-depthanythingv2",
       "comfyui-eulerdiscretescheduler",
       "comfyui-ultimatesdupscale",
       "comfyui-seedvr2-videoupscaler",
       "comfyui-seedvr2-tilingupscaler",
-      "comfyui-fl-kandinsky-sr"
+      "comfyui-fl-kandinsky-sr",
+      "demonalone-nodes-comfyui",
+      "sam3-smartinpainter",
+      "rebalance-pack",
+      "crt-nodes",
+      "krea2-bbox-pose-gesture-v1"
     ],
     "krea2-lonecat": [
       "comfyui-ultimatesdupscale",
@@ -835,6 +810,30 @@
       "comfyui-essentials",
       "comfyui-ultimatesdupscale",
       "comfyui-splatkit-world"
+    ],
+    "imagedit": [
+      "comfyui-inpaint-cropandstitch",
+      "comfyui-enricos-nodes",
+      "comfyui-rmbg",
+      "comfyui-inspyrenet-rembg",
+      "comfyui-detail-daemon",
+      "comfyui-segment-anything-2",
+      "comfyui-controlnet-aux"
+    ],
+    "pixel_upscale": [
+      "comfyui-ultimatesdupscale",
+      "comfyui-seedvr2-videoupscaler",
+      "comfyui-seedvr2-tilingupscaler"
+    ],
+    "wanvideo": [
+      "comfyui-wanvideowrapper",
+      "comfyui-wananimatepreprocess",
+      "comfyui-wanmoescheduler",
+      "vantagelongwanvideo",
+      "comfyui-wanvideowrapper",
+      "comfyui-wan22fmlf",
+      "comfyui-wan-vace-prep",
+      "comfyui-wan-vace-video-joiner"
     ]
   }
 }
