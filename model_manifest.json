@@ -25,7 +25,8 @@
     "SDMATTE_DIR": "{MODELS_DIR}/RMBG/SDMatte",
     "ULTRALYTICS_DIR": "{MODELS_DIR}/ultralytics",
     "GEOMETRY_ESTIMATION_DIR": "{MODELS_DIR}/geometry_estimation",
-    "MOGE_DIR": "{MODELS_DIR}/MoGe"
+    "MOGE_DIR": "{MODELS_DIR}/MoGe",
+    "MODEL_PATCHES_DIR": "{MODELS_DIR}/model_patches"
   },
   "sections": {
     "rmbg_base": [
@@ -806,12 +807,16 @@
         "path": "{CONTROLNET_DIR}/Qwen-Image-InstantX-ControlNet-Union.safetensors"
       },
       {
+        "url": "https://huggingface.co/Comfy-Org/Qwen-Image-InstantX-ControlNets/resolve/da9adb06bf28ac0d0c914a1a21393a9df238cc60/split_files/controlnet/Qwen-Image-InstantX-ControlNet-Union.safetensors",
+        "path": "{MODEL_PATCHES_DIR}/qwen-image-instantx-controlnet-union.safetensors"
+      },
+      {
         "url": "https://huggingface.co/alibaba-pai/Qwen-Image-2.1-Fun-Controlnet-Union/resolve/main/Qwen-Image-2.1-Fun-Controlnet-Union.safetensors",
         "path": "{CONTROLNET_DIR}/qwen_image_2.1_fun_controlnet_union_bf16.safetensors"
       },
       {
         "url": "https://huggingface.co/alibaba-pai/Qwen-Image-2.1-Fun-Controlnet-Union/resolve/main/Qwen-Image-2.1-Fun-Controlnet-Union.safetensors",
-        "path": "{DIFFUSION_MODELS_DIR}/../model_patches/qwen_image_2.1_fun_controlnet_union_bf16.safetensors"
+        "path": "{MODEL_PATCHES_DIR}/qwen_image_2.1_fun_controlnet_union_bf16.safetensors"
       },
       {
         "id": "qwen-models-loras-qwen-qi",

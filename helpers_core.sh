@@ -254,7 +254,8 @@ ensure_comfy_dirs() {
     "${SAMS_DIR:?}" \
     "${SAM3_DIR:?}" \
     "${GEOMETRY_ESTIMATION_DIR:?}" \
-    "${MOGE_DIR:?}"
+    "${MOGE_DIR:?}" \
+    "${MODEL_PATCHES_DIR:?}"
 
   #-- Ultralytics sub-directories
   mkdir -p \
