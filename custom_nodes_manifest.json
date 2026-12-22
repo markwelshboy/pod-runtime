@@ -739,8 +739,8 @@
     ],
     "other": [
       "comfyui-mira",
-      "comfyui-layerstyle",
       "comfyui-lc-vision-nodes",
+      "comfyui-layerstyle",
       "comfyui-layerstyle-advance"
     ],
     "krea2": [
