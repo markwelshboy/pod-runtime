@@ -735,7 +735,8 @@
       "comfyui-camera-path",
       "comfyui-regiocraft",
       "comfyui-studio-light",
-      "comfyui-nk2e"
+      "comfyui-nk2e",
+      "comfyui-lanpaint"
     ],
     "other": [
       "comfyui-mira",
