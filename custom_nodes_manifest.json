@@ -659,6 +659,10 @@
     "comfyui-nk2e": {
       "remote": "https://github.com/Nynxz/ComfyUI-NK2E.git",
       "local": "ComfyUI-NK2E"
+    },
+    "comfyui-lanpaint": {
+      "remote": "https://github.com/scraed/LanPaint.git",
+      "local": "ComfyUI-LanPaint"
     }
   },
   "sets": {
