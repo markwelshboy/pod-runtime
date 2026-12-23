@@ -663,6 +663,10 @@
     "comfyui-lanpaint": {
       "remote": "https://github.com/scraed/LanPaint.git",
       "local": "ComfyUI-LanPaint"
+    },
+    "comfyui-sam3d-bodymod": {
+      "remote": "https://github.com/Burgstall-labs/ComfyUI-SAM3D-BodyMod.git",
+      "local": "ComfyUI-SAM3D-BodyMod"
     }
   },
   "sets": {
@@ -736,7 +740,8 @@
       "comfyui-regiocraft",
       "comfyui-studio-light",
       "comfyui-nk2e",
-      "comfyui-lanpaint"
+      "comfyui-lanpaint",
+      "comfyui-sam3d-bodymod"
     ],
     "other": [
       "comfyui-mira",
